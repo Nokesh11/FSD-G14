@@ -22,7 +22,6 @@ import "slick-carousel/slick/slick-theme.css";
 import { LoginProvider } from "./LoginContext";
 import CoursesList from "./pages/Student/CoursesList";
 import CoursePage from "./pages/Student/CoursePage";
-import ProtectedRoute from "./ProtectedRoute";
 import Unauthorized from "./pages/Unauthorized";
 
 
@@ -37,12 +36,7 @@ function App() {
           {/* Admin Routes */}
           <Route
             path="/admin/*"
-            element={
-              <ProtectedRoute
-                element={<AdminLayout />}
-                requiredRole="admin"
-              />
-            }
+            element={<AdminLayout />}
           >
             <Route path="dashboard" element={<AdminDashboard />} />
             <Route path="users" element={<Users />} />

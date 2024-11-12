@@ -25,6 +25,7 @@ import AttendanceChart from "../../components/AttendanceChart";
 import dayjs from "dayjs";
 import axios from "axios";
 
+axios.defaults.withCredentials = true;
 function StudentDashboard() {
   const [selectedDate, setSelectedDate] = useState(dayjs());
   const [tasks, setTasks] = useState({});
@@ -35,7 +36,6 @@ function StudentDashboard() {
   // Get tasks for the selected date
   const selectedDateTasks = tasks[selectedDate.format("YYYY-MM-DD")] || [];
 
-  axios.defaults.withCredentials = true;
   // Handle adding a new task
   const addTask = useCallback(async () => {
     if (!newTask.trim()) return; // Prevent adding empty tasks

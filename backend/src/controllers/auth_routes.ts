@@ -25,7 +25,7 @@ app.post('/verify-creds', async (req , res) =>
         req.session!.instID = instID;
         req.session!.userID = userID;
         req.session!.powers = result.powers;
-        console.log(req.session);
+        console.log("Authenticated", req.session!.authenticated);
         return res.status(200).json({ 
                                     message: 'Credentials verified successfully.' , 
                                     token : result.token, 

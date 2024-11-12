@@ -126,6 +126,7 @@ export default function LoginForm() {
           instID: data.instituteId,
         };
 
+        axios.defaults.withCredentials = true;
         const response = await axios.post(
           `${process.env.REACT_APP_BASE_URL}/auth/verify-creds`,
           formattedData
