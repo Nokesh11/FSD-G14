@@ -1,0 +1,61 @@
+{
+  "rows": [
+    {
+      "id": 1,
+      "col1": "Yojith Kaustabh",
+      "col2": "S20220010201",
+      "01-12-2024 (Morning 1/12/24)": true,
+      "01-12-2024 (Afternoon)": true,
+      "01-12-2024 (w)": false,
+      "01-12-2024 (s)": false,
+      "01-12-2024 (sdf)": false
+    }
+  ],
+  "columns": [
+    {
+      "field": "col1",
+      "headerName": "Name",
+      "width": 150
+    },
+    {
+      "field": "col2",
+      "headerName": "Roll No.",
+      "width": 150
+    },
+    {
+      "field": "01-12-2024 (Morning 1/12/24)",
+      "headerName": "01-12-2024 (Morning 1/12/24)",
+      "width": 200
+    },
+    {
+      "field": "01-12-2024 (Afternoon)",
+      "headerName": "01-12-2024 (Afternoon)",
+      "width": 200
+    },
+    {
+      "field": "01-12-2024 (w)",
+      "headerName": "01-12-2024 (w)",
+      "width": 200
+    },
+    {
+      "field": "01-12-2024 (s)",
+      "headerName": "01-12-2024 (s)",
+      "width": 200
+    },
+    {
+      "field": "01-12-2024 (sdf)",
+      "headerName": "01-12-2024 (sdf)",
+      "width": 200
+    },
+    {
+      "field": "01-12-2024 (sdf)",
+      "headerName": "01-12-2024 (sdf)",
+      "width": 200
+    },
+    {
+      "field": "01-12-2024 (sdf)",
+      "headerName": "01-12-2024 (sdf)",
+      "width": 200
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import session from 'express-session';
 import MongoClient from 'mongodb';
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import fs from "fs";
 
 
 /*          Router imports                */
@@ -25,6 +26,7 @@ import { admin_type, powerType, student_type } from './shared';
 // Central.init().then(() => {
 //   console.log("DB initialized");
 // })
+
 Central.init().then(async () => {
   // await Central.createInst("IIITS");
   // await AdminDB.createUser("6969", "420420", admin_type, "IIITS");
@@ -61,6 +63,35 @@ app.use('/admin', adminRouter);
 app.use('/course', courseRouter);
 app.use('/calendar', calendarRouter);
 app.use('/ticket', ticketRouter);
+
+const FILE_PATH = './src/data/attendance.json';
+
+// Helper function to read attendance data
+const readAttendance = () => {
+  if (!fs.existsSync(FILE_PATH)) {
+    return [];
+  }
+  const data = fs.readFileSync(FILE_PATH, 'utf8');
+  return JSON.parse(data);
+};
+
+// Helper function to write attendance data
+const writeAttendance = (data) => {
+  fs.writeFileSync(FILE_PATH, JSON.stringify(data, null, 2), 'utf8');
+};
+
+// GET /attendance
+app.get('/attendance', (req, res) => {
+  const data = readAttendance();
+  res.json(data);
+});
+
+// POST /attendance
+app.post('/attendance', (req, res) => {
+  const data = req.body;
+  writeAttendance(data);
+  res.status(200).send('Attendance data saved.');
+});
 
 app.get('/', (req, res) => {
   res.send('Server is up and running');

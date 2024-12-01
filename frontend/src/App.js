@@ -71,6 +71,7 @@ function App() {
             <Route path="*" element={<Error404 />} />
           </Route>
 
+          <Route path="attendance" element={<Attendance />} />
           {/* Faculty Routes */}
           <Route
             path="/faculty/*"
