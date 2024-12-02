@@ -14,7 +14,7 @@ import StudentTimetable from "./pages/Student/StudentTimetable";
 import Layout from "./pages/StudentLayout";
 import StudentAlmanac from "./pages/Student/StudentAlmanac";
 import Attendance from "./pages/Student/Attendance";
-import StudentDocVault from "./pages/Student/StudentDocVault";
+import DocVault from "./pages/DocVault";
 import AdminDashboard from "./pages/SuperAdmin/AdminDashboard";
 import EditUser from "./pages/SuperAdmin/EditUser";
 import AddUserCurr from "./pages/SuperAdmin/AddUserCurr";
@@ -74,7 +74,8 @@ const RoutesComponent = () => {
       <Route path="/student/*" element={<Layout />}>
         <Route path="dashboard" element={<StudentDashboard />} />
         <Route path="attendance" element={<Attendance />} />
-        <Route path="docvault" element={<StudentDocVault />} />
+        <Route exact path="docvault" element={<DocVault />} />
+        <Route exact path="docvault/:folderPath/*" element={<DocVault />} />
         <Route path="timetable" element={<StudentTimetable />} />
         <Route path="almanac" element={<StudentAlmanac />} />
         <Route path="scores" element={<CoursesList />} />
