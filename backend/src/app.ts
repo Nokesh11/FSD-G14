@@ -14,7 +14,7 @@ import { app as ticketRouter } from './controllers/ticket_routes';
 import { app as calendarRouter } from './controllers/calendar_routes';
 
 import { Central } from './models/central_db';
-import { COOKIE_MAX_AGE, COOKIE_SESSION_KEYS, PORT, SECRET } from './config';
+import { COOKIE_MAX_AGE, PORT, SECRET } from './config';
 
 // testiung 
 
@@ -43,11 +43,6 @@ app.use(cors({
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
-// app.use(cookieSession({
-//   name: 'session',
-//   keys: COOKIE_SESSION_KEYS,
-//   maxAge: COOKIE_MAX_AGE,
-// }));
 app.use(cookieParser());
 app.use(session({secret : SECRET, "saveUninitialized" : false, 
                 "resave" : false,

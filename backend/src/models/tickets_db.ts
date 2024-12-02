@@ -53,7 +53,7 @@ export class TicketDB
                 if (ticketDoc === null)
                 {
                     ticket._id = ticketID as unknown as Condition<ObjectId>;
-                    await instDB!.ticket_col.insertOne(ticket);
+                    await instDB!.ticket_col.insertOne(ticket as unknown as OptionalId<TicketInterface>);
                     let currentTickets = data.user!.active_tickets;
                     currentTickets.push(ticketID);
                     await col!.updateOne({_id : ticket.fromID} as Condition<ObjectId>, {$set : {active_tickets : currentTickets}});
