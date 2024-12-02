@@ -1,139 +1,134 @@
-import React, { useState, useEffect } from 'react';
-import { DataGrid } from '@mui/x-data-grid';
-import { Button, TextField, Box } from '@mui/material';
-import Checkbox from '@mui/material/Checkbox';
-import dayjs from 'dayjs';
+import React, { useState, useEffect, useCallback } from "react";
+import { CSVLink } from "react-csv";
+import "./../../stylesheets/attendance.css";
+import axios from "axios";
 
-function Attendance() {
-  const [rows, setRows] = useState([]);
-  const [columns, setColumns] = useState([
-    { field: 'col1', headerName: 'Name', width: 150 },
-    { field: 'col2', headerName: 'Roll No.', width: 150 }
-  ]);
-  const [newRow, setNewRow] = useState({ col1: '', col2: '' });
-  const [sessionLabel, setSessionLabel] = useState('');
+const Attendance = () => {
+  const [students, setStudents] = useState([]);
+  const [classes, setClasses] = useState([]);
+  const [attendance, setAttendance] = useState({});
+  const [isDataLoaded, setIsDataLoaded] = useState(false); // To track initial fetch
 
+  // Fetch attendance data from backend on first render
   useEffect(() => {
-    fetch('http://localhost:5000/attendance')
-      .then((res) => res.json())
-      .then((data) => {
-        setRows(data.rows || []);
-        setColumns(data.columns || [
-          { field: 'col1', headerName: 'Name', width: 150 },
-          { field: 'col2', headerName: 'Roll No.', width: 150 }
-        ]);
-      })
-      .catch((err) => console.error('Error fetching attendance:', err));
+    const fetchAttendance = async () => {
+      try {
+        const response = await axios.get("http://localhost:5000/attendance");
+        const { students, classes, attendance } = response.data;
+        setStudents(students || []);
+        setClasses(classes || ["Class 1"]);
+        setAttendance(attendance || {});
+        setIsDataLoaded(true); // Mark initial load complete
+      } catch (error) {
+        console.error("Error fetching attendance data:", error.message);
+      }
+    };
+
+    fetchAttendance();
   }, []);
 
-  const saveData = (updatedRows, updatedColumns) => {
-    const dataToSave = { rows: updatedRows, columns: updatedColumns };
-    fetch('http://localhost:5000/attendance', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(dataToSave)
-    }).catch((err) => console.error('Error saving attendance:', err));
-  };
-
-  const handleCheckboxChange = (id, field) => {
-    const updatedRows = rows.map((row) =>
-      row.id === id ? { ...row, [field]: !row[field] } : row
-    );
-    setRows(updatedRows);
-    saveData(updatedRows, columns);
-  };
-
-  const addColumn = () => {
-    if (!sessionLabel.trim()) {
-      alert('Please specify a session label (e.g., Morning, Class 2).');
-      return;
+  // Save data to backend
+  const saveAttendance = useCallback(async () => {
+    if (!isDataLoaded) return; // Skip saving during initial load
+    try {
+      await axios.post("http://localhost:5000/attendance", {
+        students,
+        classes,
+        attendance,
+      });
+    } catch (error) {
+      console.error("Error saving attendance data:", error.message);
     }
+  }, [students, classes, attendance, isDataLoaded]);
 
-    const currentDate = dayjs().format('DD-MM-YYYY');
-    const columnHeader = `${currentDate} (${sessionLabel})`;
+  // Trigger save when students, classes, or attendance updates
+  useEffect(() => {
+    saveAttendance();
+  }, [students, classes, attendance, saveAttendance]);
 
-    const newCol = {
-      field: columnHeader,
-      headerName: columnHeader,
-      width: 200,
-      renderCell: (params) => (
-        <Checkbox
-          checked={!!params.value}
-          onChange={() => handleCheckboxChange(params.id, columnHeader)}
-          inputProps={{ 'aria-label': `attendance checkbox for ${columnHeader}` }}
-        />
-      )
-    };
-
-    const updatedColumns = [...columns, newCol];
-    setColumns(updatedColumns);
-
-    const updatedRows = rows.map((row) => ({
-      ...row,
-      [columnHeader]: false
-    }));
-    setRows(updatedRows);
-    saveData(updatedRows, updatedColumns);
-
-    // Clear session label input
-    setSessionLabel('');
+  // Add a new student
+  const addStudent = () => {
+    const rollNumber = prompt("Enter student roll number:");
+    const name = prompt("Enter student name:");
+    if (rollNumber && name) {
+      setStudents([...students, { rollNumber, name }]);
+    }
   };
 
-  const addRow = () => {
-    if (!newRow.col1 || !newRow.col2) {
-      alert('Please fill out both Name and Roll No.');
-      return;
+  // Add a new class
+  const addClass = () => {
+    const className = prompt("Enter class name:");
+    if (className) {
+      setClasses([...classes, className]);
     }
+  };
 
-    const newRowData = {
-      id: rows.length + 1,
-      col1: newRow.col1,
-      col2: newRow.col2
-    };
+  // Toggle attendance
+  const toggleAttendance = (rollNumber, className) => {
+    const updatedAttendance = { ...attendance };
+    updatedAttendance[rollNumber] = updatedAttendance[rollNumber] || {};
+    updatedAttendance[rollNumber][className] =
+      !updatedAttendance[rollNumber][className];
+    setAttendance(updatedAttendance);
+  };
 
-    const updatedRows = [...rows, newRowData];
-    setRows(updatedRows);
-    saveData(updatedRows, columns);
-
-    setNewRow({ col1: '', col2: '' });
+  // Prepare data for CSV export
+  const exportData = () => {
+    return students.map((student) => {
+      const row = { RollNumber: student.rollNumber, Name: student.name };
+      classes.forEach((className) => {
+        row[className] = attendance[student.rollNumber]?.[className]
+          ? "Present"
+          : "Absent";
+      });
+      return row;
+    });
   };
 
   return (
-    <div style={{ height: 500, width: '100%' }}>
-      <Box style={{ marginBottom: 20, display: 'flex', gap: '10px' }}>
-        <TextField
-          label="Session Label"
-          value={sessionLabel}
-          onChange={(e) => setSessionLabel(e.target.value)}
-          placeholder="E.g., Morning, Afternoon"
-        />
-        <Button onClick={addColumn} variant="contained" color="primary">
-          Add Attendance Column
-        </Button>
-      </Box>
-      <Box style={{ marginBottom: 20, display: 'flex', gap: '10px' }}>
-        <TextField
-          label="Name"
-          value={newRow.col1}
-          onChange={(e) => setNewRow({ ...newRow, col1: e.target.value })}
-        />
-        <TextField
-          label="Roll No."
-          value={newRow.col2}
-          onChange={(e) => setNewRow({ ...newRow, col2: e.target.value })}
-        />
-        <Button onClick={addRow} variant="contained" color="secondary">
-          Add Row
-        </Button>
-      </Box>
-      <DataGrid
-        rows={rows}
-        columns={columns}
-        pageSize={5}
-        getRowId={(row) => row.id}
-      />
+    <div className="attendance-container">
+      <h1>Attendance Sheet</h1>
+      <div className="actions">
+        <button onClick={addStudent}>Add Student</button>
+        <button onClick={addClass}>Add Class</button>
+        <CSVLink data={exportData()} filename="attendance.csv">
+          <button>Export to CSV</button>
+        </CSVLink>
+      </div>
+      <table className="attendance-table">
+        <thead>
+          <tr>
+            <th>Roll Number</th>
+            <th>Student Name</th>
+            {classes.map((className, index) => (
+              <th key={index}>{className}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {students.map((student, index) => (
+            <tr key={index}>
+              <td>{student.rollNumber}</td>
+              <td>{student.name}</td>
+              {classes.map((className, classIndex) => (
+                <td key={classIndex}>
+                  <input
+                    type="checkbox"
+                    checked={
+                      attendance[student.rollNumber]?.[className] || false
+                    }
+                    onChange={() =>
+                      toggleAttendance(student.rollNumber, className)
+                    }
+                  />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
-}
+};
 
 export default Attendance;

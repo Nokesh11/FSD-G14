@@ -40,8 +40,8 @@ const app = express();
 
 /*              Middleware                */
 app.use(cors({
-  'origin' : "http://localhost:3000",
-  'credentials' : true,
+  'origin': "http://localhost:3000",
+  'credentials': true,
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -51,12 +51,14 @@ app.use(express.urlencoded({ extended: false }));
 //   maxAge: COOKIE_MAX_AGE,
 // }));
 app.use(cookieParser());
-app.use(session({secret : SECRET, "saveUninitialized" : false, 
-                "resave" : false,
-                "cookie" : {
-                  "secure" : false,
-                  "maxAge" : COOKIE_MAX_AGE
-              }}));
+app.use(session({
+  secret: SECRET, "saveUninitialized": false,
+  "resave": false,
+  "cookie": {
+    "secure": false,
+    "maxAge": COOKIE_MAX_AGE
+  }
+}));
 
 app.use('/auth', authRouter);
 app.use('/admin', adminRouter);
@@ -64,34 +66,32 @@ app.use('/course', courseRouter);
 app.use('/calendar', calendarRouter);
 app.use('/ticket', ticketRouter);
 
-const FILE_PATH = './src/data/attendance.json';
+const DATA_FILE = './src/data/attendance.json';
 
-// Helper function to read attendance data
-const readAttendance = () => {
-  if (!fs.existsSync(FILE_PATH)) {
-    return [];
+// Load existing data or initialize empty
+const loadData = () => {
+  if (fs.existsSync(DATA_FILE)) {
+    return JSON.parse(fs.readFileSync(DATA_FILE));
   }
-  const data = fs.readFileSync(FILE_PATH, 'utf8');
-  return JSON.parse(data);
+  return { students: [], classes: [], attendance: {} };
 };
 
-// Helper function to write attendance data
-const writeAttendance = (data) => {
-  fs.writeFileSync(FILE_PATH, JSON.stringify(data, null, 2), 'utf8');
+const saveData = (data) => {
+  fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
 };
 
-// GET /attendance
-app.get('/attendance', (req, res) => {
-  const data = readAttendance();
+// API Routes
+app.get("/attendance", (req, res) => {
+  const data = loadData();
   res.json(data);
 });
 
-// POST /attendance
-app.post('/attendance', (req, res) => {
+app.post("/attendance", (req, res) => {
   const data = req.body;
-  writeAttendance(data);
-  res.status(200).send('Attendance data saved.');
+  saveData(data);
+  res.json({ message: "Data saved successfully!" });
 });
+
 
 app.get('/', (req, res) => {
   res.send('Server is up and running');
