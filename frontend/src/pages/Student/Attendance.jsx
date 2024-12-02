@@ -1,24 +1,23 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { CSVLink } from "react-csv";
-import "./../../stylesheets/attendance.css";
 import axios from "axios";
 
 const Attendance = () => {
   const [students, setStudents] = useState([]);
   const [classes, setClasses] = useState([]);
   const [attendance, setAttendance] = useState({});
-  const [isDataLoaded, setIsDataLoaded] = useState(false); // To track initial fetch
+  const [isDataLoaded, setIsDataLoaded] = useState(false);
 
-  // Fetch attendance data from backend on first render
+  // Previous logic remains the same (fetchAttendance, saveAttendance, etc.)
   useEffect(() => {
     const fetchAttendance = async () => {
       try {
         const response = await axios.get("http://localhost:5000/attendance");
         const { students, classes, attendance } = response.data;
         setStudents(students || []);
-        setClasses(classes || ["Class 1"]);
+        setClasses(classes || []);
         setAttendance(attendance || {});
-        setIsDataLoaded(true); // Mark initial load complete
+        setIsDataLoaded(true);
       } catch (error) {
         console.error("Error fetching attendance data:", error.message);
       }
@@ -27,9 +26,8 @@ const Attendance = () => {
     fetchAttendance();
   }, []);
 
-  // Save data to backend
   const saveAttendance = useCallback(async () => {
-    if (!isDataLoaded) return; // Skip saving during initial load
+    if (!isDataLoaded) return;
     try {
       await axios.post("http://localhost:5000/attendance", {
         students,
@@ -41,12 +39,10 @@ const Attendance = () => {
     }
   }, [students, classes, attendance, isDataLoaded]);
 
-  // Trigger save when students, classes, or attendance updates
   useEffect(() => {
     saveAttendance();
   }, [students, classes, attendance, saveAttendance]);
 
-  // Add a new student
   const addStudent = () => {
     const rollNumber = prompt("Enter student roll number:");
     const name = prompt("Enter student name:");
@@ -55,7 +51,6 @@ const Attendance = () => {
     }
   };
 
-  // Add a new class
   const addClass = () => {
     const className = prompt("Enter class name:");
     if (className) {
@@ -63,72 +58,165 @@ const Attendance = () => {
     }
   };
 
-  // Toggle attendance
-  const toggleAttendance = (rollNumber, className) => {
+  const updateAttendance = (rollNumber, className, value) => {
     const updatedAttendance = { ...attendance };
     updatedAttendance[rollNumber] = updatedAttendance[rollNumber] || {};
-    updatedAttendance[rollNumber][className] =
-      !updatedAttendance[rollNumber][className];
+    updatedAttendance[rollNumber][className] = value;
     setAttendance(updatedAttendance);
   };
 
-  // Prepare data for CSV export
   const exportData = () => {
     return students.map((student) => {
       const row = { RollNumber: student.rollNumber, Name: student.name };
       classes.forEach((className) => {
-        row[className] = attendance[student.rollNumber]?.[className]
-          ? "Present"
-          : "Absent";
+        row[className] = attendance[student.rollNumber]?.[className] || '';
       });
       return row;
     });
   };
 
   return (
-    <div className="attendance-container">
-      <h1>Attendance Sheet</h1>
-      <div className="actions">
-        <button onClick={addStudent}>Add Student</button>
-        <button onClick={addClass}>Add Class</button>
-        <CSVLink data={exportData()} filename="attendance.csv">
-          <button>Export to CSV</button>
-        </CSVLink>
-      </div>
-      <table className="attendance-table">
-        <thead>
-          <tr>
-            <th>Roll Number</th>
-            <th>Student Name</th>
-            {classes.map((className, index) => (
-              <th key={index}>{className}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {students.map((student, index) => (
-            <tr key={index}>
-              <td>{student.rollNumber}</td>
-              <td>{student.name}</td>
-              {classes.map((className, classIndex) => (
-                <td key={classIndex}>
-                  <input
-                    type="checkbox"
-                    checked={
-                      attendance[student.rollNumber]?.[className] || false
-                    }
-                    onChange={() =>
-                      toggleAttendance(student.rollNumber, className)
-                    }
-                  />
-                </td>
+    <div style={{
+      display: 'flex',
+      justifyContent: 'end',
+      padding: '20px',
+      backgroundColor: '#f0f2f5',
+      width: '85%',
+      overflow: 'hidden'
+    }}>
+      <div style={{
+        width: '80%',
+        backgroundColor: 'white',
+        borderRadius: '8px',
+        boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+        padding: '20px'
+      }}>
+        <h1 style={{
+          textAlign: 'center',
+          color: '#333',
+          marginBottom: '20px',
+          borderBottom: '2px solid #f0f0f0',
+          paddingBottom: '10px'
+        }}>
+          Attendance Sheet
+        </h1>
+        <div style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          marginBottom: '20px'
+        }}>
+          <button
+            onClick={addStudent}
+            style={{
+              padding: '10px 15px',
+              backgroundColor: '#4CAF50',
+              color: 'white',
+              border: 'none',
+              borderRadius: '4px',
+              cursor: 'pointer'
+            }}
+          >
+            Add Student
+          </button>
+          <button
+            onClick={addClass}
+            style={{
+              padding: '10px 15px',
+              backgroundColor: '#2196F3',
+              color: 'white',
+              border: 'none',
+              borderRadius: '4px',
+              cursor: 'pointer'
+            }}
+          >
+            Add Class
+          </button>
+          <CSVLink data={exportData()} filename="attendance.csv">
+            <button
+              style={{
+                padding: '10px 15px',
+                backgroundColor: '#FF9800',
+                color: 'white',
+                border: 'none',
+                borderRadius: '4px',
+                cursor: 'pointer'
+              }}
+            >
+              Export to CSV
+            </button>
+          </CSVLink>
+        </div>
+        <div style={{
+          overflowX: 'auto',  // This ensures horizontal scrolling
+          width: '100%'
+        }}>
+          <table style={{
+            width: 'max-content',  // Makes table wider than container
+            minWidth: '100%',      // Ensures it takes full width of container
+            borderCollapse: 'collapse',
+            marginTop: '10px'
+          }}>
+            <thead>
+              <tr style={{ backgroundColor: '#f8f9fa' }}>
+                <th style={tableHeaderStyle}>Roll Number</th>
+                <th style={tableHeaderStyle}>Student Name</th>
+                {classes.map((className, index) => (
+                  <th key={index} style={tableHeaderStyle}>{className}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {students.map((student, index) => (
+                <tr key={index} style={{ borderBottom: '1px solid #e0e0e0' }}>
+                  <td style={tableCellStyle}>{student.rollNumber}</td>
+                  <td style={tableCellStyle}>{student.name}</td>
+                  {classes.map((className, classIndex) => (
+                    <td key={classIndex} style={tableCellStyle}>
+                      <input
+                        type="text"
+                        value={
+                          attendance[student.rollNumber]?.[className] || ''
+                        }
+                        onChange={(e) =>
+                          updateAttendance(
+                            student.rollNumber,
+                            className,
+                            e.target.value
+                          )
+                        }
+                        style={{
+                          width: '150px',  // Fixed width for input
+                          padding: '8px',
+                          border: '1px solid #ddd',
+                          borderRadius: '4px'
+                        }}
+                      />
+                    </td>
+                  ))}
+                </tr>
               ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
+};
+
+// Styles for table headers and cells
+const tableHeaderStyle = {
+  padding: '12px',
+  textAlign: 'left',
+  backgroundColor: '#f8f9fa',
+  borderBottom: '2px solid #dee2e6',
+  color: '#495057',
+  whiteSpace: 'nowrap'  // Prevent header text from wrapping
+};
+
+const tableCellStyle = {
+  padding: '12px',
+  borderBottom: '1px solid #e0e0e0',
+  whiteSpace: 'nowrap'  // Prevent cell content from wrapping
 };
 
 export default Attendance;
