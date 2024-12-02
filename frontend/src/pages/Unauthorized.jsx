@@ -1,6 +1,8 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const Unauthorized = () => {
+  const navigate = useNavigate();
   return (
     <div
       className="min-h-screen w-screen flex flex-col justify-center items-center bg-gradient-to-b from-blue-200 via-purple-200 to-white text-black"
@@ -15,7 +17,7 @@ const Unauthorized = () => {
       <div className="mt-6">
         <button 
           className="px-6 py-3 bg-blue-400 text-white rounded hover:bg-blue-300"
-          onClick={() => window.location.href = '/'}  // Redirect to the home page
+          onClick={() => navigate("/")}  // Redirect to the home page
         >
           Go back to Home
         </button>

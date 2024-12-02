@@ -3,7 +3,6 @@ import "../styles/LoginForm.css";
 import "../App.css";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { useLogin } from "../LoginContext";
 
 const validateUsername = (username, isAdmin = false) => {
   if (!username) return "Username is required";
@@ -21,7 +20,7 @@ const validatePassword = (password) => {
 };
 
 export default function LoginForm() {
-  const { isAuthenticated } = useLogin();
+  const isAuthenticated = sessionStorage.getItem("isAuthenticated");
   const [isActive, setIsActive] = useState(false);
   const [loginData, setLoginData] = useState({
     instituteId: "",
@@ -42,7 +41,6 @@ export default function LoginForm() {
 
   useEffect(() => {
     const verifyToken = async () => {
-      console.log("Verifying token...");
       const token = localStorage.getItem("token");
       const userID = localStorage.getItem("userID");
       const instID = localStorage.getItem("instID");
@@ -60,12 +58,11 @@ export default function LoginForm() {
         );
 
         if (response.status === 200) {
+          sessionStorage.setItem("isAuthenticated", true);
             if (type === "admin") {
               setLoading(false);
-              console.log("hi");
               navigate("/faculty/dashboard");
             } else {
-              console.log("hi");
               setLoading(false);
               navigate("/student/dashboard");
             }
@@ -138,6 +135,7 @@ export default function LoginForm() {
           const userRole = role === "admin" ? "faculty" : "student";
           localStorage.setItem("instID", data.instituteId);
           localStorage.setItem("userID", data.username);
+          sessionStorage.setItem("isAuthenticated", true);
 
           setLoading(false);
           navigate(

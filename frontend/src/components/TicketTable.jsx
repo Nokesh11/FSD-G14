@@ -72,6 +72,7 @@ export default function TicketTable() {
   };
 
   // Updated handleSubmit function with axios POST request to database
+  axios.defaults.withCredentials = true;
   const handleSubmit = async () => {
     try {
       const response = await axios.post(`${process.env.REACT_APP_BASE_URL}/ticket/create-ticket`, {body: newTicket.description, toID: newTicket.recipient, title: newTicket.title});
@@ -102,46 +103,58 @@ export default function TicketTable() {
       columns,
       data,
     });
-
+  
     return (
       <table {...getTableProps()} style={{ width: "100%", borderCollapse: "collapse" }}>
         <thead>
-          {headerGroups.map((headerGroup) => (
-            <tr {...headerGroup.getHeaderGroupProps()}>
-              {headerGroup.headers.map((column) => (
-                <th
-                  {...column.getHeaderProps()}
-                  style={{
-                    padding: "10px",
-                    borderBottom: "1px solid #ddd",
-                    backgroundColor: "#f5f5f5",
-                    textAlign: "left",
-                    color: "black",
-                  }}
-                >
-                  {column.render("Header")}
-                </th>
-              ))}
-            </tr>
-          ))}
+          {headerGroups.map((headerGroup) => {
+            const { key: headerGroupKey, ...headerGroupProps } = headerGroup.getHeaderGroupProps();
+            return (
+              <tr key={headerGroupKey} {...headerGroupProps}>
+                {headerGroup.headers.map((column) => {
+                  const { key: columnKey, ...columnProps } = column.getHeaderProps();
+                  return (
+                    <th
+                      key={columnKey}
+                      {...columnProps}
+                      style={{
+                        padding: "10px",
+                        borderBottom: "1px solid #ddd",
+                        backgroundColor: "#f5f5f5",
+                        textAlign: "left",
+                        color: "black",
+                      }}
+                    >
+                      {column.render("Header")}
+                    </th>
+                  );
+                })}
+              </tr>
+            );
+          })}
         </thead>
         <tbody {...getTableBodyProps()}>
           {rows.map((row) => {
             prepareRow(row);
+            const { key: rowKey, ...rowProps } = row.getRowProps();
             return (
-              <tr {...row.getRowProps()}>
-                {row.cells.map((cell) => (
-                  <td
-                    {...cell.getCellProps()}
-                    style={{
-                      padding: "10px",
-                      borderBottom: "1px solid #ddd",
-                      color: "black",
-                    }}
-                  >
-                    {cell.render("Cell")}
-                  </td>
-                ))}
+              <tr key={rowKey} {...rowProps}>
+                {row.cells.map((cell) => {
+                  const { key: cellKey, ...cellProps } = cell.getCellProps();
+                  return (
+                    <td
+                      key={cellKey}
+                      {...cellProps}
+                      style={{
+                        padding: "10px",
+                        borderBottom: "1px solid #ddd",
+                        color: "black",
+                      }}
+                    >
+                      {cell.render("Cell")}
+                    </td>
+                  );
+                })}
               </tr>
             );
           })}
@@ -149,6 +162,7 @@ export default function TicketTable() {
       </table>
     );
   };
+  
 
   return (
     <div style={styles.card}>

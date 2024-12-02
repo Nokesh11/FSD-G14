@@ -24,6 +24,7 @@ import AddIcon from "@mui/icons-material/Add";
 import AttendanceChart from "../../components/AttendanceChart";
 import dayjs from "dayjs";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 axios.defaults.withCredentials = true;
 function StudentDashboard() {
@@ -32,6 +33,7 @@ function StudentDashboard() {
   const [newTask, setNewTask] = useState("");
   const [openDialog, setOpenDialog] = useState(false);
   const [activeTab, setActiveTab] = useState(0); // 0: Classes, 1: Tasks
+  const navigate = useNavigate();
 
   // Get tasks for the selected date
   const selectedDateTasks = tasks[selectedDate.format("YYYY-MM-DD")] || [];
@@ -88,6 +90,12 @@ function StudentDashboard() {
 
   useEffect(() => {
     const getTasks = async () => {
+      const isAuthenticated =
+        sessionStorage.getItem("isAuthenticated") || false;
+      if (!isAuthenticated) {
+        navigate("/");
+        return null;
+      }
       try {
         const response = await axios.get(
           `${process.env.REACT_APP_BASE_URL}/calendar/get-events`

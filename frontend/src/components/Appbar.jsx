@@ -73,6 +73,7 @@ export default function AppBar() {
                 onClick={async () => {
                   setMenuOpen(false);
                   localStorage.clear();
+                  sessionStorage.clear();
                   const res = await axios.get(`${process.env.REACT_APP_BASE_URL}/auth/logout`);
                   if (res.status === 200) {
                     navigate("/");
