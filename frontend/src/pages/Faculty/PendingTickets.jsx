@@ -53,18 +53,9 @@ export default function FTicketTable() {
         Cell: ({ value }) => value || "N/A"
       },
       {
-        Header: "Created At",
-        accessor: "createdAt",
-        Cell: ({ value }) => {
-          if (!value) return "N/A";
-          try {
-            const match = value.match(/\d{1,2}\.\d{1,2}\.\d{4}-\d{2}:\d{2}:\d{2}/);
-            return match ? match[0] : "N/A";
-          } catch (error) {
-            console.error("Error parsing date:", error);
-            return "N/A";
-          }
-        }
+        Header: "Status",
+        accessor: "status",
+        Cell: ({ value }) => value || "N/A"
       },
       {
         Header: "Actions",
