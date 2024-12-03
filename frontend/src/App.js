@@ -33,6 +33,7 @@ import AddCourse from "./pages/SuperAdmin/AddCourse";
 import EditDetails from "./components/SuperAdmin/EditDetails";
 import CoursesAttendance from "./pages/Student/CoursesAttendance";
 import FTicketTable from "./pages/Faculty/PendingTickets";
+import ScoresList from "./pages/Faculty/ScoresList";
 
 const RoutesComponent = () => {
   const location = useLocation();
@@ -107,11 +108,12 @@ const RoutesComponent = () => {
         <Route exact path="docvault/:folderPath/*" element={<DocVault />} />
         <Route path="timetable" element={<StudentTimetable />} />
         <Route path="almanac" element={<StudentAlmanac />} />
+        <Route path="scores" element={<ScoresList />} />
+        <Route path="scores/:courseId" element={<QAEManagement />} />
         <Route path="*" element={<Error404 />} />
       </Route>
 
       {/* Other Routes */}
-      <Route path="/attendance" element={<ExcelEditor />} />
       <Route path="/unauthorized" element={<Unauthorized />} />
       <Route path="*" element={<Error404 />} />
     </Routes>
