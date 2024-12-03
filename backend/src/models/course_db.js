@@ -32,8 +32,8 @@ export class CourseDB {
         return courseNames;
     }
 
-    static async createCourse(courseName, year, section, instID) {
-        const courseID = `${courseName}-${section}-${year}`;
+    static async createCourse(courseID, instID) {
+
         const res = await Central.getCol(instID, courseID);
         if (res.message === debugEnum.COL_DOES_NOT_EXIST) {
             const col = Central.mongoClient.db(instID).collection(courseID);
@@ -62,13 +62,13 @@ export class CourseDB {
         }
     }
 
-    static async assignTeachingFaculty(courseName, year, section, facultyID, instID) {
+    static async assignTeachingFaculty(courseID, facultyID, instID) {
         let res;
         res = await Central.getUser(facultyID, admin_type, instID);
         if (res.message !== debugEnum.SUCCESS) {
             return res.message;
         }
-        const courseID = `${courseName}-${section}-${year}`;
+
         res = await Central.getCol(instID, courseID);
         if (res.message !== debugEnum.SUCCESS) {
             return res.message;
@@ -78,8 +78,8 @@ export class CourseDB {
         return debugEnum.SUCCESS;
     }
 
-    static async addStudentToCourse(courseName, year, section, studentID, instID) {
-        const courseID = `${courseName}-${section}-${year}`;
+    static async addStudentToCourse(courseID, studentID, instID) {
+
         const res = await Central.getCol(instID, courseID);
         if (res.message !== debugEnum.SUCCESS) {
             return res.message;
@@ -106,8 +106,8 @@ export class CourseDB {
         return debugEnum.SUCCESS;
     }
 
-    static async addQuiz(courseName, year, section, quizID, maxMarks, instID) {
-        const courseID = `${courseName}-${section}-${year}`;
+    static async addQuiz(courseID, quizID, maxMarks, instID) {
+
         const headerID = COURSE_HEADER_ID;
         const res = await Central.getUser(COURSE_HEADER_ID, courseID, instID);
 
@@ -142,8 +142,8 @@ export class CourseDB {
         return debugEnum.SUCCESS;
     }
 
-    static async addAssignment(courseName, year, section, assignmentID, maxMarks, instID) {
-        const courseID = `${courseName}-${section}-${year}`;
+    static async addAssignment(courseID, assignmentID, maxMarks, instID) {
+
         const headerID = COURSE_HEADER_ID;
         const res = await Central.getUser(COURSE_HEADER_ID, courseID, instID);
 
@@ -178,8 +178,7 @@ export class CourseDB {
         return debugEnum.SUCCESS;
     }
 
-    static async addExam(courseName, year, section, examID, maxMarks, instID) {
-        const courseID = `${courseName}-${section}-${year}`;
+    static async addExam(courseID, examID, maxMarks, instID) {
         const headerID = COURSE_HEADER_ID;
         const res = await Central.getUser(COURSE_HEADER_ID, courseID, instID);
 
@@ -214,8 +213,8 @@ export class CourseDB {
         return debugEnum.SUCCESS;
     }
 
-    static async deleteExam(courseName, year, section, examID, instID) {
-        const courseID = `${courseName}-${section}-${year}`;
+    static async deleteExam(courseID, examID, instID) {
+
         const headerID = COURSE_HEADER_ID;
         const res = await Central.getUser(COURSE_HEADER_ID, courseID, instID);
         if (res.message !== debugEnum.SUCCESS) {
@@ -239,8 +238,7 @@ export class CourseDB {
         return debugEnum.SUCCESS;
     }
 
-    static async deleteQuiz(courseName, year, section, quizID, instID) {
-        const courseID = `${courseName}-${section}-${year}`;
+    static async deleteQuiz(courseID, quizID, instID) {
         const res = await Central.getUser(COURSE_HEADER_ID, courseID, instID);
         const headerID = COURSE_HEADER_ID;
         if (res.message !== debugEnum.SUCCESS) {
@@ -265,8 +263,7 @@ export class CourseDB {
         return debugEnum.SUCCESS;
     }
 
-    static async deleteAssignment(courseName, year, section, assignmentID, instID) {
-        const courseID = `${courseName}-${section}-${year}`;
+    static async deleteAssignment(courseID, assignmentID, instID) {
         const res = await Central.getUser(COURSE_HEADER_ID, courseID, instID);
         const headerID = COURSE_HEADER_ID;
         if (res.message !== debugEnum.SUCCESS) {
@@ -290,8 +287,7 @@ export class CourseDB {
         return debugEnum.SUCCESS;
     }
 
-    static async editQuizScore(courseName, year, section, quizID, studentID, score, instID) {
-        const courseID = `${courseName}-${section}-${year}`;
+    static async editQuizScore(courseID, quizID, studentID, score, instID) {
         const res = await Central.getUser(COURSE_HEADER_ID, courseID, instID);
         if (res.message !== debugEnum.SUCCESS) {
             return res.message;
@@ -314,8 +310,7 @@ export class CourseDB {
         return debugEnum.SUCCESS;
     }
 
-    static async editAssignmentScore(courseName, year, section, assignmentID, studentID, score, instID) {
-        const courseID = `${courseName}-${section}-${year}`;
+    static async editAssignmentScore(courseID, assignmentID, studentID, score, instID) {
         const res = await Central.getUser(COURSE_HEADER_ID, courseID, instID);
         if (res.message !== debugEnum.SUCCESS) {
             return res.message;
@@ -337,8 +332,7 @@ export class CourseDB {
         return debugEnum.SUCCESS;
     }
 
-    static async editExamScore(courseName, year, section, examID, studentID, score, instID) {
-        const courseID = `${courseName}-${section}-${year}`;
+    static async editExamScore(courseID, examID, studentID, score, instID) {
         const res = await Central.getUser(COURSE_HEADER_ID, courseID, instID);
         if (res.message !== debugEnum.SUCCESS) {
             return res.message;
@@ -361,8 +355,8 @@ export class CourseDB {
     }
 
     // get quiz score of all the studens of a particular quiz
-    static async get_Quiz_Scores_Of_All_Students_Given_CourseID(courseName, year, section, quizID, instID) {
-        const courseID = `${courseName}-${section}-${year}`;
+    static async get_Quiz_Scores_Of_All_Students_Given_CourseID(courseID, quizID, instID) {
+
         const res = await Central.getCol(instID, courseID);
         if (res.message !== debugEnum.SUCCESS) {
             return res;
@@ -380,8 +374,7 @@ export class CourseDB {
     }
 
     // get all the quiz ids of a particular course
-    static async get_All_QuizIDs_Given_CourseID(courseName, year, section, instID) {
-        const courseID = `${courseName}-${section}-${year}`;
+    static async get_All_QuizIDs_Given_CourseID(courseID, instID) {
         const res = await Central.getUser(COURSE_HEADER_ID, courseID, instID);
         if (res.message !== debugEnum.SUCCESS) {
             return res.message;
@@ -391,8 +384,8 @@ export class CourseDB {
     }
 
     // get all the assignment scores of a particular assignment
-    static async get_Assignment_Scores_Of_All_Students_Given_CourseID(courseName, year, section, assignmentID, instID) {
-        const courseID = `${courseName}-${section}-${year}`;
+    static async get_Assignment_Scores_Of_All_Students_Given_CourseID(courseID, assignmentID, instID) {
+
         const res = await Central.getCol(instID, courseID);
         if (res.message !== debugEnum.SUCCESS) {
             return res;
@@ -406,8 +399,8 @@ export class CourseDB {
         return assignmentScores;
     }
 
-    static async get_All_AssignmentIDs_Given_CourseID(courseName, year, section, instID) {
-        const courseID = `${courseName}-${section}-${year}`;
+    static async get_All_AssignmentIDs_Given_CourseID(courseID, instID) {
+
         const res = await Central.getUser(COURSE_HEADER_ID, courseID, instID);
         if (res.message !== debugEnum.SUCCESS) {
             return res.message;
@@ -431,8 +424,8 @@ export class CourseDB {
         return returnObj;
     }
 
-    static async get_All_ExamIDs_Given_CourseID(courseName, year, section, instID) {
-        const courseID = `${courseName}-${section}-${year}`;
+    static async get_All_ExamIDs_Given_CourseID(courseID, instID) {
+
         const res = await Central.getUser(COURSE_HEADER_ID, courseID, instID);
         if (res.message !== debugEnum.SUCCESS) {
             return res.message;
@@ -441,8 +434,8 @@ export class CourseDB {
         return headerDoc.exams.map(exam => exam.name);
     }
 
-    static async get_All_Course_Data_of_One_student(courseName, year, section, studentID, instID) {
-        const courseID = `${courseName}-${section}-${year}`;
+    static async get_All_Course_Data_of_One_student(courseID, studentID, instID) {
+
         const res = await Central.getCol(instID, courseID);
         if (res.message !== debugEnum.SUCCESS) {
             return res;
