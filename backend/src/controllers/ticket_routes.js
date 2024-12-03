@@ -20,12 +20,12 @@ app.post('/create-ticket', async (req, res) => {
 
             const ticket_col = result.instDB.ticket_col;
             const ticketID = TicketDB.genTicketID(userID, toID);
-            await ticket_col.insertOne({ _id: ticketID, body: body, title: title, 'status' : 'Open' });
+            await ticket_col.insertOne({ _id: ticketID, body: body, title: title, status : 'Open' });
 
-            let col = await Central.getCol(instID, type);
+            let col = (await Central.getCol(instID, type)).col;
             await col.updateOne({ _id: userID }, { $push: { active_tickets: ticketID } });
 
-            col = await Central.getCol(instID, admin_type);
+            col = (await Central.getCol(instID, admin_type)).col;
             await col.updateOne({ _id: toID }, { $push: { active_tickets: ticketID } });
 
             return res.status(200).send({ message: "Ticket created successfully" });
