@@ -13,7 +13,6 @@ app.post('/verify-creds', async (req, res) => {
         req.session.instID = instID;
         req.session.userID = userID;
         req.session.powers = result.powers;
-        console.log("Authenticated", req.session.authenticated);
         return res.status(200).json({ 
             message: 'Credentials verified successfully.',
             token: result.token,
@@ -26,6 +25,7 @@ app.post('/verify-creds', async (req, res) => {
 });
 
 app.post('/verify-token', async (req, res) => {
+    console.log("BEFORE : " , req.session);
     const { userID, token, type, instID } = req.body;
     const result = await AuthDB.verifyToken(userID, token, type, instID);
     if (result.message === debugEnum.SUCCESS) {

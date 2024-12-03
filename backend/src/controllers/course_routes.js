@@ -1,19 +1,11 @@
 import express from 'express';
 import { Router } from 'express';
 import { debugEnum, powerType, student_type, admin_type } from '../shared.js';
-import cookieSession from 'cookie-session';
-import { COOKIE_MAX_AGE, COOKIE_SESSION_KEYS } from '../config.js';
 import { CourseDB } from '../models/course_db.js';
 import { Central } from '../models/central_db.js';
 
 export const app = Router();
 app.use(express.json());
-app.use(cookieSession({
-  name: 'session',
-  keys: COOKIE_SESSION_KEYS,
-  maxAge: COOKIE_MAX_AGE,
-}));
-
 
 app.post('/add-course', async (req, res) => {
     console.log('add-course-session : ', req.session);
@@ -46,7 +38,7 @@ app.post('/delete-course', async (req, res) => {
     }
 });
 
-app.post('/get-all-course-ids', async (req, res) => {  
+app.get('/get-all-course-ids', async (req, res) => {  
     if (req.session && req.session.powers && req.session.powers.includes(powerType.ALL_COURSES_ACCESS)) {
         const instID = req.session.instID;
         if (req.session.type === admin_type) {

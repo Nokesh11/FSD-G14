@@ -105,6 +105,7 @@ app.post('/remove-powers', async (req, res) => {
 });
 
 app.post('/get-powers', async (req, res) => {
+    console.log("get-powers is called");
     console.log(req.session && req.session.powers);
     if (req.session && req.session.authenticated === true && req.session.powers.includes(powerType.VIEW_POWERS)) {
         const { userID, type } = req.body;
@@ -113,7 +114,7 @@ app.post('/get-powers', async (req, res) => {
         if (result.message !== debugEnum.SUCCESS) {
             return res.status(401).json({ message: result.message });
         }
-        console.log("POWERS", result.user && result.user.powers);
+        // console.log("POWERS", result.user && result.user.powers);
         return res.status(200).json({ message: "Success", powers: result.user && result.user.powers });
     } else {
         return res.status(401).json({ message: 'You do not have the required permissions.' });

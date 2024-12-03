@@ -63,7 +63,6 @@ export class AuthDB {
         }
 
         returnObj.powers = data.user.powers;
-        console.log(returnObj.powers);
         return returnObj;
     }
 
