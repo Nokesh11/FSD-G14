@@ -16,7 +16,6 @@ import StudentAlmanac from "./pages/Student/StudentAlmanac";
 import Attendance from "./pages/Student/Attendance";
 import DocVault from "./pages/DocVault";
 import AdminDashboard from "./pages/SuperAdmin/AdminDashboard";
-import EditUser from "./pages/SuperAdmin/EditUser";
 import AddUserCurr from "./pages/SuperAdmin/AddUserCurr";
 import Error404 from "./pages/Error-404";
 import ExcelEditor from "./components/ExcelSheet";
@@ -29,6 +28,8 @@ import CoursePage from "./pages/Student/CoursePage";
 import Courses from "./pages/SuperAdmin/Courses";
 import Faculty from "./pages/SuperAdmin/Faculty";
 import Student from "./pages/SuperAdmin/Student";
+import AddCourse from "./pages/SuperAdmin/AddCourse";
+import EditDetails from "./components/SuperAdmin/EditDetails";
 
 const RoutesComponent = () => {
   const location = useLocation();
@@ -69,10 +70,14 @@ const RoutesComponent = () => {
       <Route path="/admin/*" element={<AdminLayout />}>
         <Route path="dashboard" element={<AdminDashboard />} />
         <Route path="student" element={<Student />} />
+        <Route path="student/add" element={<AddUserCurr type="student" />} />
+        <Route path="student/edit/:id" element={<EditDetails />} />
         <Route path="faculty" element={<Faculty />} />
+        <Route path="faculty/add" element={<AddUserCurr type="faculty" />} />
+        <Route path="faculty/edit/:id" element={<EditDetails />} />
         <Route path="courses" element={<Courses />} />
-        <Route path="users/add" element={<AddUserCurr />} />
-        <Route path="users/edit" element={<EditUser />} />
+        <Route path="courses/add" element={<AddCourse />} />
+        <Route path="docVault" element={<DocVault />} />
         <Route path="*" element={<Error404 />} />
       </Route>
 

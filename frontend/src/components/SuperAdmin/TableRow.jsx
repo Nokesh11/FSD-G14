@@ -1,6 +1,6 @@
 import React from "react";
 import Button from "./Button";
-import { Plus, Pencil } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 
@@ -20,16 +20,7 @@ const TableRow = ({ sectionName }) => {
             color="bg-green-500"
             hoverColor="hover:bg-green-600"
             onClick={() => {
-              navigate(`/admin/${sectionName}/add`);
-            }}
-          />
-          <Button
-            label="Edit"
-            Icon={Pencil}
-            color="bg-blue-500"
-            hoverColor="hover:bg-blue-600"
-            onClick={() => {
-              navigate(`/admin/${sectionName}/edit`);
+              navigate(`/admin/${sectionName.toLowerCase()}/add`);
             }}
           />
         </div>

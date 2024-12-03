@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import SectionTable from '../../components/SuperAdmin/SectionTable';
+import View from '../../components/SuperAdmin/View';
 
 function Faculty() {
   const [data, setData] = useState([]);
@@ -21,7 +21,7 @@ function Faculty() {
   return (
     <div className="p-8">
       <h1 className="text-2xl font-semibold mb-6 ml-5">Admin Dashboard</h1>
-      <SectionTable title={"Faculty"} sections={data} />
+      <View title={"Faculty"} sections={data} />
     </div>
   )
 }

@@ -1,7 +1,10 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 const AdminNavbar = () => {
+  const navigate = useNavigate();
     return (
       <nav className="bg-gray-800 text-white p-4">
         {/* The container spans full width, but the content inside is restricted to 80vw */}
@@ -18,10 +21,25 @@ const AdminNavbar = () => {
                   Home
                 </Link>
               </li>
+              <li>
+                <Link
+                  to="/admin/docvault"
+                  className="text-sm hover:text-gray-300 transition-colors"
+                >
+                  Doc Vault
+                </Link>
+              </li>
               <li className="pt-1">
                 <button
                   className="text-sm bg-gray-700 px-3 py-1 rounded hover:bg-gray-600 transition-colors"
-                  onClick={() => alert("Logging out...")}
+                  onClick={async () => {
+                  localStorage.clear();
+                  sessionStorage.clear();
+                  const res = await axios.get(`${process.env.REACT_APP_BASE_URL}/auth/logout`);
+                  if (res.status === 200) {
+                    navigate("/");
+                  }
+                }}
                 >
                   Logout
                 </button>

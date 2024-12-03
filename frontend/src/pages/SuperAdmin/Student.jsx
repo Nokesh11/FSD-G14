@@ -1,9 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import SectionTable from '../../components/SuperAdmin/SectionTable';
+import View from '../../components/SuperAdmin/View';
 
 function Student() {
-  const [data, setData] = useState([]);
+  const [data, setData] = useState([
+    { id: 1 },
+    { id: 2 },
+    { id: 3 },
+    { id: 4 },
+    { id: 5 },
+    { id: 6 },
+    { id: 7 },
+    { id: 8 },
+    { id: 9 },
+    { id: 10 }
+  ]);
   const [loading, setLoading] = useState(true);
   useEffect(()=>{
     try{
@@ -23,7 +34,7 @@ function Student() {
   return (
     <div className="p-8">
       <h1 className="text-2xl font-semibold mb-6 ml-5">Admin Dashboard</h1>
-      <SectionTable title={"Students"} sections={data} />
+      <View title={"Student"} data={data} />
     </div>
   )
 }
