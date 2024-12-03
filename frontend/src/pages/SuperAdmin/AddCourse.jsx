@@ -1,5 +1,6 @@
 import React from "react";
 import { useForm } from "react-hook-form";
+import axios from "axios";
 
 const AddCourse = () => {
   const {
@@ -8,9 +9,14 @@ const AddCourse = () => {
     formState: { errors },
   } = useForm();
 
-  const onSubmit = (data) => {
-    console.log("Form Data:", data);
-    alert(`Course Name: ${data.courseName}\nSection: ${data.section}`);
+  axios.defaults.withCredentials = true;
+  const onSubmit = async(data) => {
+    try{
+      const response = await axios.post(`${process.env.REACT_APP_BASE_URL}/course/add-course`, data);
+      console.log(response.data);
+    }catch(err){
+      console.error(err);
+    }
   };
 
   return (

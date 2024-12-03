@@ -1,0 +1,80 @@
+import express from 'express';
+import session from 'express-session';
+import { Admin, MongoClient } from 'mongodb';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+
+
+/*          Router imports                */
+import { app as authRouter } from './controllers/auth_routes.js';
+import { app as adminRouter } from './controllers/admin_routes.js';
+import { app as courseRouter } from './controllers/course_routes.js';
+import { app as ticketRouter } from './controllers/ticket_routes.js';
+import { app as calendarRouter } from './controllers/calendar_routes.js';
+
+import { Central } from './models/central_db.js';
+import { COOKIE_MAX_AGE, PORT, SECRET } from './config.js';
+
+// Testing
+import { AdminDB } from './models/admin_db.js';
+import { admin_type, faculty_type, powerType, student_type } from './shared.js';
+
+
+// Initialize Central database
+Central.init().then(async () => {
+  // Example operations
+  // await Central.createInst("IIITS");
+  // await AdminDB.createUser("6969", "password", admin_type, "IIITS");
+  // var userID = "6969";
+  // var instID = "IIITS";
+  // var type = admin_type;
+  // for (const [key, power] of Object.entries(powerType)) {
+  //     await AdminDB.givePowers(userID, type, instID, power);
+  // }  
+
+  // await AdminDB.createUser("9696", "password", student_type, "IIITS");
+  
+  // await AdminDB.createUser("1234", "password", faculty_type, "IIITS");
+  // var userID = "1234";
+  // type = faculty_type;
+  // await AdminDB.givePowers(userID, type, instID, powerType.EDIT_EXAM_SCORES);
+  // await AdminDB.givePowers(userID, type, instID, powerType.EDIT_ASSIGNMENT_SCORES);
+  // await AdminDB.givePowers(userID, type, instID, powerType.EDIT_QUIZ_SCORES);
+  // await AdminDB.givePowers(userID, type, instID, powerType.EDIT_ATTENDANCE);
+
+
+});
+
+const app = express();
+
+/*              Middleware                */
+app.use(cors({
+  origin: "http://localhost:3000",
+  credentials: true,
+}));
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
+app.use(cookieParser());
+app.use(session({
+  secret: SECRET,
+  saveUninitialized: false,
+  resave: false,
+  cookie: {
+    secure: false,
+    maxAge: COOKIE_MAX_AGE,
+  },
+}));
+
+app.use('/auth', authRouter);
+app.use('/admin', adminRouter);
+app.use('/course', courseRouter);
+app.use('/calendar', calendarRouter);
+app.use('/ticket', ticketRouter);
+
+app.get('/', (req, res) => {
+  res.send('Server is up and running');
+});
+
+app.listen(PORT || 3000, () => {
+  console.log(`Server is running on http://localhost:${PORT}`);
+});
