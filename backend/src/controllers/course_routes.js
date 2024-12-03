@@ -1,6 +1,6 @@
 import express from 'express';
 import { Router } from 'express';
-import { debugEnum, powerType, student_type, admin_type } from '../shared.js';
+import { debugEnum, powerType, student_type, admin_type, faculty_type } from '../shared.js';
 import { CourseDB } from '../models/course_db.js';
 import { Central } from '../models/central_db.js';
 
@@ -27,8 +27,8 @@ app.post('/add-course', async (req, res) => {
 app.post('/delete-course', async (req, res) => {
     if (req.session && req.session.powers && req.session.powers.includes(powerType.ALL_COURSES_ACCESS)) {
         const instID = req.session.instID;
-        const { courseName, section, year } = req.body;
-        const result = await CourseDB.deleteCourse(courseName, section, year, instID);
+        const { courseID } = req.body;
+        const result = await CourseDB.deleteCourse(courseID, instID);
         if (result === debugEnum.SUCCESS) {
             return res.status(200).json({ message: 'Course deleted successfully.' });
         } else {
@@ -131,7 +131,28 @@ app.post('/get-all-attendance-dates-of-a-course', async (req, res) => {
 });
 
 app.post('/get-all-exam-scores-given-exam-id', async (req, res) => {
-
+    if (req.session.authenticated === true) {
+        const type = req.session.type;
+        if (type !== student_type) {
+            return res.status(401).json({ message: 'You do not have the required permissions.' });
+        } else {
+            const courseID = req.body.courseID;
+            const instID = req.session.instID;
+            if (req.session.type === faculty_type) {
+                const user = await Central.getUser(req.session.userID, req.session.type, instID);
+                if (!user.courses.includes(courseID)) {
+                    return res.status(401).json({ message: 'You do not have the required permissions.' });
+                }
+            }
+            const examID = req.body.examID;
+            const result = await CourseDB.get_Exam_Scores_of_all_Students_Given_CourseID(courseID, examID, instID);
+            if (result.message === debugEnum.SUCCESS) {
+                return res.status(200).json({ message: 'Success', scores: result.scores });
+            } else {
+                return res.status(401).json({ message: result.message });
+            }
+        }
+    }
 });
 
 app.post('/get-all-assignment-scores-given-assignment-id', async (req, res) => {

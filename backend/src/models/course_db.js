@@ -52,8 +52,7 @@ export class CourseDB {
         }
     }
 
-    static async deleteCourse(courseName, year, section, instID) {
-        const courseID = `${courseName}-${section}-${year}`;
+    static async deleteCourse(courseID, instID) {
         const res = await Central.getCol(instID, courseID);
         if (res.message === debugEnum.SUCCESS) {
             await Central.mongoClient.db(instID).dropCollection(courseID);
@@ -417,8 +416,7 @@ export class CourseDB {
         return headerDoc.assignments.map(assignment => assignment.name);
     }
 
-    static async get_Exam_Scores_Of_All_Students_Given_CourseID(courseName, year, section, examID, instID) {
-        const courseID = `${courseName}-${section}-${year}`;
+    static async get_Exam_Scores_Of_All_Students_Given_CourseID(courseID, examID, instID) {
         const res = await Central.getCol(instID, courseID);
         if (res.message !== debugEnum.SUCCESS) {
             return res;
@@ -429,7 +427,8 @@ export class CourseDB {
             const examIndex = student.exams.findIndex(exam => exam.name === examID);
             return { studentID: student._id, score: student.exams[examIndex] };
         });
-        return examScores;
+        var returnObj = {data : examScores, message : debugEnum.SUCCESS};
+        return returnObj;
     }
 
     static async get_All_ExamIDs_Given_CourseID(courseName, year, section, instID) {
