@@ -13,7 +13,12 @@ const AddCourse = () => {
   const onSubmit = async(data) => {
     try{
       const response = await axios.post(`${process.env.REACT_APP_BASE_URL}/course/add-course`, data);
-      console.log(response.data);
+      if(response.status === 200){
+        alert("Course added successfully");
+        document.getElementById("courseName").value = "";
+        document.getElementById("section").value = "";
+        document.getElementById("year").value = "";
+      }
     }catch(err){
       console.error(err);
     }
