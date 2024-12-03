@@ -59,13 +59,8 @@ export default function LoginForm() {
 
         if (response.status === 200) {
           sessionStorage.setItem("isAuthenticated", true);
-          if (type === "admin") {
-            setLoading(false);
-            navigate("/faculty/dashboard");
-          } else {
-            setLoading(false);
-            navigate("/student/dashboard");
-          }
+          setLoading(false);
+          navigate(`${type}/dashboard`);
         } else {
           localStorage.clear();
           navigate("/");
@@ -96,12 +91,12 @@ export default function LoginForm() {
 
   const handleSubmit = async (e, role) => {
     e.preventDefault();
-    const data = role === "admin" ? signupData : loginData;
+    const data = role === "faculty" ? signupData : loginData;
 
     const instituteIdError = !data.instituteId
       ? "Institute Id is required"
       : "";
-    const usernameError = validateUsername(data.username, role === "admin");
+    const usernameError = validateUsername(data.username, role === "faculty");
     const passwordError = validatePassword(data.password);
 
     if (instituteIdError || usernameError || passwordError) {
@@ -131,14 +126,13 @@ export default function LoginForm() {
         if (response.status === 200) {
           localStorage.setItem("token", response.data.token);
           localStorage.setItem("type", role);
-          const userRole = role === "admin" ? "faculty" : "student";
           localStorage.setItem("instID", data.instituteId);
           localStorage.setItem("userID", data.username);
           sessionStorage.setItem("isAuthenticated", true);
 
           setLoading(false);
           navigate(
-            userRole === "faculty" ? "/faculty/dashboard" : "/student/dashboard"
+            role === "faculty" ? "/faculty/dashboard" : "/student/dashboard"
           );
         } else {
           setError(response.data.message);
@@ -288,7 +282,7 @@ export default function LoginForm() {
         <h2 className="title animation" style={{ "--i": 17, "--j": 0 }}>
           Login
         </h2>
-        <form onSubmit={(e) => handleSubmit(e, "admin")}>
+        <form onSubmit={(e) => handleSubmit(e, "faculty")}>
           <div className="input-box animation" style={{ "--i": 1, "--j": 22 }}>
             <input
               type="text"
