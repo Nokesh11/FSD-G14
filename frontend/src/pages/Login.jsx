@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import "../styles/LoginForm.css";
 import "../App.css";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const validateUsername = (username, isAdmin = false) => {
   if (!username) return "Username is required";
@@ -59,14 +59,13 @@ export default function LoginForm() {
 
         if (response.status === 200) {
           sessionStorage.setItem("isAuthenticated", true);
-            if (type === "admin") {
-              setLoading(false);
-              navigate("/faculty/dashboard");
-            } else {
-              setLoading(false);
-              navigate("/student/dashboard");
-            }
-          
+          if (type === "admin") {
+            setLoading(false);
+            navigate("/faculty/dashboard");
+          } else {
+            setLoading(false);
+            navigate("/student/dashboard");
+          }
         } else {
           localStorage.clear();
           navigate("/");
@@ -263,12 +262,12 @@ export default function LoginForm() {
           </button>
           <div className="linkTxt animation" style={{ "--i": 5, "--j": 25 }}>
             <p>
-              Are you an admin?{" "}
+              Are you a faculty?{" "}
               <span
                 className="register-link cursor-pointer text-blue-700 font-semibold"
                 onClick={handleRegisterClick}
               >
-                Admin Login
+                faculty Login
               </span>
             </p>
           </div>
@@ -362,6 +361,9 @@ export default function LoginForm() {
           Please login with your credentials.
         </p>
       </div>
+      <p className="fixed bottom-4 right-4 text-sm text-gray-700 hover:text-blue-500 transition-colors duration-300">
+        <Link to={"/admin/login"}>Admin Login</Link>
+      </p>
     </div>
   );
 }

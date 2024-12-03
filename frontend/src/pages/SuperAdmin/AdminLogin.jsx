@@ -28,6 +28,7 @@ const AdminLogin = () => {
           );
           if (response.status === 200) {
             navigate("/admin/dashboard");
+            sessionStorage.setItem("isAuthenticated", true);
           }else{
             navigate("/admin/login");
           }
@@ -78,9 +79,10 @@ const AdminLogin = () => {
         );
         if (response.status === 200) {
           localStorage.setItem("token", response.data.token);
-          localStorage.setItem("role", "admin");
+          localStorage.setItem("type", "admin");
           localStorage.setItem("userID", userID);
           localStorage.setItem("instID", institute_ID);
+          sessionStorage.setItem("isAuthenticated", true);
           navigate("/admin/dashboard");
         }
       } catch (error) {

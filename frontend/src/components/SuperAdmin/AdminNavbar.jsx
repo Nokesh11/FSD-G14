@@ -18,14 +18,6 @@ const AdminNavbar = () => {
                   Home
                 </Link>
               </li>
-              <li>
-                <Link
-                  to="/admin/users"
-                  className="text-sm hover:text-gray-300 transition-colors"
-                >
-                  Users
-                </Link>
-              </li>
               <li className="pt-1">
                 <button
                   className="text-sm bg-gray-700 px-3 py-1 rounded hover:bg-gray-600 transition-colors"

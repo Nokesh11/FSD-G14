@@ -13,6 +13,7 @@ const Dashboard = () => {
   const urlPath = new URL(fullUrl).pathname;
   const folderPath = urlPath.split("/docvault/")[1] || "";
   const { folder, childFolders, childFiles, loading } = useFolder(folderPath);
+  const role = localStorage.getItem("type");
 
   if (loading) {
     return (
@@ -35,13 +36,14 @@ const Dashboard = () => {
         <div className="bg-white rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 p-5 mb-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <FolderBreadCrumbs currentFolder={folder} path={folderPath} />
-            <div className="flex items-center space-x-4">
+            {role !== "student" && (<div className="flex items-center space-x-4">
               <AddFileButton
                 currentFolder={folder}
                 className="transition-all duration-300 hover:scale-105 active:scale-95"
               />
               <AddFolderButton className="transition-all duration-300 hover:scale-105 active:scale-95" />
-            </div>
+            </div>)}
+            
           </div>
         </div>
 
@@ -97,23 +99,6 @@ const Dashboard = () => {
                 <p className="text-gray-600 mb-6">
                   Start by creating a new folder or uploading files.
                 </p>
-                <div className="flex justify-center space-x-4">
-                  <AddFolderButton
-                    className="px-4 py-2 bg-blue-500 text-white rounded-lg 
-                    hover:bg-blue-600 transition-colors duration-300"
-                  >
-                    <FolderIcon className="w-5 h-5 mr-2" />
-                    New Folder
-                  </AddFolderButton>
-                  <AddFileButton
-                    currentFolder={folder}
-                    className="px-4 py-2 bg-green-500 text-white rounded-lg 
-                    hover:bg-green-600 transition-colors duration-300"
-                  >
-                    <FileIcon className="w-5 h-5 mr-2" />
-                    Upload File
-                  </AddFileButton>
-                </div>
               </div>
             </div>
           )}

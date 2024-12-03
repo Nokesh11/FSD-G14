@@ -18,7 +18,6 @@ import DocVault from "./pages/DocVault";
 import AdminDashboard from "./pages/SuperAdmin/AdminDashboard";
 import EditUser from "./pages/SuperAdmin/EditUser";
 import AddUserCurr from "./pages/SuperAdmin/AddUserCurr";
-import Users from "./pages/SuperAdmin/Users";
 import Error404 from "./pages/Error-404";
 import ExcelEditor from "./components/ExcelSheet";
 import FacultyDashboard from "./pages/Faculty/FacultyDashboard";
@@ -27,6 +26,9 @@ import "slick-carousel/slick/slick-theme.css";
 import Unauthorized from "./pages/Unauthorized";
 import CoursesList from "./pages/Student/CoursesList";
 import CoursePage from "./pages/Student/CoursePage";
+import Courses from "./pages/SuperAdmin/Courses";
+import Faculty from "./pages/SuperAdmin/Faculty";
+import Student from "./pages/SuperAdmin/Student";
 
 const RoutesComponent = () => {
   const location = useLocation();
@@ -45,16 +47,18 @@ const RoutesComponent = () => {
     const pathname = location.pathname;
     const parts = pathname.split("/").filter(Boolean);
     const role = parts[0];
-    if (isAuthenticated && lastRoute && role === actualRole) {
-      navigate(lastRoute);
-    } else if (role !== actualRole) {
-      navigate("/unauthorized");
-    } else if (!isAuthenticated && role === "admin") {
-      navigate("/admin/login");
-    } else if (!isAuthenticated) {
-      navigate("/");
+    if (role && actualRole) {
+      if (isAuthenticated && lastRoute && role === actualRole) {
+        navigate(lastRoute);
+      } else if (role !== actualRole) {
+        navigate("/unauthorized");
+      } else if (!isAuthenticated && role === "admin") {
+        navigate("/admin/login");
+      } else if (!isAuthenticated) {
+        navigate("/");
+      }
     }
-  }, []);
+  }, [isAuthenticated]);
 
   return (
     <Routes>
@@ -64,7 +68,9 @@ const RoutesComponent = () => {
       {/* Admin Routes */}
       <Route path="/admin/*" element={<AdminLayout />}>
         <Route path="dashboard" element={<AdminDashboard />} />
-        <Route path="users" element={<Users />} />
+        <Route path="student" element={<Student />} />
+        <Route path="faculty" element={<Faculty />} />
+        <Route path="courses" element={<Courses />} />
         <Route path="users/add" element={<AddUserCurr />} />
         <Route path="users/edit" element={<EditUser />} />
         <Route path="*" element={<Error404 />} />
@@ -87,6 +93,8 @@ const RoutesComponent = () => {
       <Route path="/faculty/*" element={<Layout />}>
         <Route path="dashboard" element={<FacultyDashboard />} />
         <Route path="attendance" element={<ExcelEditor />} />
+        <Route exact path="docvault" element={<DocVault />} />
+        <Route exact path="docvault/:folderPath/*" element={<DocVault />} />
         <Route path="timetable" element={<StudentTimetable />} />
         <Route path="almanac" element={<StudentAlmanac />} />
         <Route path="*" element={<Error404 />} />
