@@ -63,7 +63,7 @@ app.get('/get-tickets', async(req, res) => {
         const instID = req.session.instID;
         const userID = req.session.userID;
         const type = req.session.type;
-        const result = await Central.getCol(instID, type);
+        const result = await TicketDB.getCol(instID, type);
         if (result.col) {
             const user = await result.col.findOne({ _id: userID });
             return res.status(200).send({ active_tickets: user.active_tickets, resolved_tickets: user.resolved_tickets });
