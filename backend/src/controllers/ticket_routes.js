@@ -49,17 +49,16 @@ app.post('/update-ticket-status', async(req, res) => {
         {
             return res.status(401).send({ message: "Ticket is not assigned to you" });
         }
-        const result = await TicketDB.changeTicketStage(ticketID, status, instID);
-        if (result === debugEnum.SUCCESS) {
-            return res.status(200).send({ message: "Ticket status updated successfully" });
-        }
-        return res.status(401).send({ message: result });
+        await TicketDB.changeTicketStatus(ticketID, status, instID);
+        return res.status(200).send({ message: "Ticket status updated successfully" });
     }
+    return res.status(401).send({ message: "Unauthorized" });
 });
 
 app.get('/get-tickets', async(req, res) => {
     if (req.session.authenticated === true)
     {
+        console.log("get-tickets is called");
         const instID = req.session.instID;
         const userID = req.session.userID;
         const type = req.session.type;

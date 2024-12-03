@@ -1,6 +1,6 @@
 import mongodb from 'mongodb';
 import { Central } from './central_db.js';
-import { debugEnum, faculty_type, student_type } from '../shared.js';
+import { admin_type, debugEnum, faculty_type, student_type } from '../shared.js';
 
 const { ObjectId } = mongodb;
 
@@ -77,28 +77,35 @@ export class TicketDB {
     //     return debugEnum.INVALID_TICKET_STAGE;
     // }
 
-    static async changeTicketStage(ticketID, stage, instID) {
+    static async changeTicketStatus(ticketID, stage, instID) {
         const fromID = ticketID.split('_')[0];
         const toID = ticketID.split('-')[0].split('_')[1];
         const instDB = await Central.getInstDB(instID);
         const ticket_col = instDB.ticket_col;
-        await ticket_col.updateOne({ '_id': ticketID }, { $set: { curStage: stage } });
+        await ticket_col.updateOne({ '_id': ticketID }, { $set: { status: stage } });
         if (stage === CLOSED_TICKET_STATUS_STRING) {
             var out = await Central.getUser(fromID, student_type, instID);
             if (out.message != debugEnum.SUCCESS){
                 out = await Central.getUser(fromID, faculty_type, instID);
-                // if (out.message != debugEnum.SUCCESS){
-
-                // }
             } 
-            const user = out.user;
-            const col = out.col;
+            var user = out.user;
+            var col = out.col;
             let active_tickets = user.active_tickets;
             let resolvedTickets = user.resolved_tickets;
             resolvedTickets.push(ticketID);
             let index = active_tickets.indexOf(ticketID);
             active_tickets.splice(index, 1);
             await col.updateOne({ '_id': fromID }, { $set: { active_tickets: active_tickets, resolved_tickets: resolvedTickets } });
+
+            out = await Central.getUser(toID, admin_type, instID);
+            user = out.user;
+            col = out.col;
+            active_tickets = user.active_tickets;
+            resolvedTickets = user.resolved_tickets;
+            resolvedTickets.push(ticketID);
+            index = active_tickets.indexOf(ticketID);
+            active_tickets.splice(index, 1);
+            await col.updateOne({ '_id': toID }, { $set: { active_tickets: active_tickets, resolved_tickets: resolvedTickets } });
         }
     }
 
