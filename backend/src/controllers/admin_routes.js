@@ -137,6 +137,21 @@ app.post('/get-all-users', async (req, res) => {
     }
 });
 
+app.post('/get-user', async (req, res) => {
+    if (req.session.authenticated === true && req.session.type === admin_type) {
+        const instID = req.session.instID;
+        const { userID, type } = req.body
+        const result = await Central.getUser(userID, type, instID);
+        if (result.message === debugEnum.SUCCESS) {
+            return res.status(200).json({ message: "Success", user: result.user });
+        } else {
+            return res.status(401).json({ message: result.message });
+        }
+    } else {
+        return res.status(401).json({ message: 'You do not have the required permissions.' });
+    }
+});
+
 app.post('/assign-courses', async (req, res) => {
     if (req.session.authenticated === True && req.session.type === admin_type) {
         const instID = req.session.instID;
