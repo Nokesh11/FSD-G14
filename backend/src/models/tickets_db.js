@@ -1,6 +1,6 @@
 import mongodb from 'mongodb';
 import { Central } from './central_db.js';
-import { debugEnum } from '../shared.js';
+import { debugEnum, faculty_type, student_type } from '../shared.js';
 
 const { ObjectId } = mongodb;
 
@@ -47,34 +47,56 @@ export class TicketDB {
         return `${fromID}_${toID}-${timeStamp}`;
     }
 
-    static async changeStage(ticketID, stage, instID) {
+    // static async changeStage(ticketID, stage, instID) {
+    //     const instDB = await Central.getInstDB(instID);
+    //     if (instDB == null) {
+    //         return debugEnum.INVALID_INST_ID;
+    //     }
+    //     const ticket = await instDB.ticket_col.findOne({ '_id': ticketID });
+    //     if (ticket === null) {
+    //         return debugEnum.INVALID_TICKET_ID;
+    //     }
+    //     if (ticket.stages.includes(stage)) {
+    //         await instDB.ticket_col.updateOne({ '_id': ticketID }, { $set: { curStage: stage } });
+    //         if (stage === CLOSED_TICKET_STATUS_STRING) {
+    //             const data = await Central.getUser(ticket.fromID, ticket.from_userType, instID);
+    //             if (data.message === debugEnum.SUCCESS) {
+    //                 const col = data.col;
+    //                 let active_tickets = data.user.active_tickets;
+    //                 let resolvedTickets = data.user.resolved_tickets;
+    //                 resolvedTickets.push(ticketID);
+    //                 const index = active_tickets.indexOf(ticketID);
+    //                 active_tickets.splice(index, 1);
+    //                 await col.updateOne({ '_id': ticket.fromID }, { $set: { active_tickets: active_tickets, resolved_tickets: resolvedTickets } });
+    //                 return debugEnum.SUCCESS;
+    //             } else {
+    //                 return data.message;
+    //             }
+    //         }
+    //     }
+    //     return debugEnum.INVALID_TICKET_STAGE;
+    // }
+
+    static async changeTicketStage(ticketID, instID, stage) {
+        fromID = ticketID.split('_')[0];
+        toID = ticketID.split('-')[0].split('_')[1];
         const instDB = await Central.getInstDB(instID);
-        if (instDB == null) {
-            return debugEnum.INVALID_INST_ID;
-        }
-        const ticket = await instDB.ticket_col.findOne({ '_id': ticketID });
-        if (ticket === null) {
-            return debugEnum.INVALID_TICKET_ID;
-        }
-        if (ticket.stages.includes(stage)) {
-            await instDB.ticket_col.updateOne({ '_id': ticketID }, { $set: { curStage: stage } });
-            if (stage === CLOSED_TICKET_STATUS_STRING) {
-                const data = await Central.getUser(ticket.fromID, ticket.from_userType, instID);
-                if (data.message === debugEnum.SUCCESS) {
-                    const col = data.col;
-                    let active_tickets = data.user.active_tickets;
-                    let resolvedTickets = data.user.resolved_tickets;
-                    resolvedTickets.push(ticketID);
-                    const index = active_tickets.indexOf(ticketID);
-                    active_tickets.splice(index, 1);
-                    await col.updateOne({ '_id': ticket.fromID }, { $set: { active_tickets: active_tickets, resolved_tickets: resolvedTickets } });
-                    return debugEnum.SUCCESS;
-                } else {
-                    return data.message;
-                }
+        const ticket_col = instDB.ticket_col;
+        await ticket_col.updateOne({ '_id': ticketID }, { $set: { curStage: stage } });
+        if (stage === CLOSED_TICKET_STATUS_STRING) {
+            var col = await Central.getCol(instID, student_type);
+            let user = await col.findOne({ _id: fromID });
+            if (user == null) {
+                col = await Central.getCol(instID, faculty_type);
+                user = await col.findOne({ _id: fromID });
             }
+            let active_tickets = user.active_tickets;
+            let resolvedTickets = user.resolved_tickets;
+            resolvedTickets.push(ticketID);
+            let index = active_tickets.indexOf(ticketID);
+            active_tickets.splice(index, 1);
+            await col.updateOne({ '_id': fromID }, { $set: { active_tickets: active_tickets, resolved_tickets: resolvedTickets } });
         }
-        return debugEnum.INVALID_TICKET_STAGE;
     }
 
     static async getTicket(ticketID, instID) {
