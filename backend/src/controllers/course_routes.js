@@ -32,7 +32,7 @@ app.post('/delete-course', async (req, res) => {
         if (result === debugEnum.SUCCESS) {
             return res.status(200).json({ message: 'Course deleted successfully.' });
         } else {
-            return res.status(401).json({ message: result });
+            return res.status(401).json({ message: result.message });
         }
     } else {
         return res.status(401).json({ message: 'You do not have the required permissions.' });
@@ -44,14 +44,10 @@ app.get('/get-all-course-ids', async (req, res) => {
         const instID = req.session.instID;
         if (req.session.type === admin_type) {
             const result = await CourseDB.getAllCourseIDs(instID);
-            if (result.message === debugEnum.SUCCESS) {
-                return res.status(200).json({ message: 'Success', courses: result.courses });
-            } else {
-                return res.status(401).json({ message: result.message });
-            }
+            return res.status(200).json({ message: 'Success', courses: result });
         } else {
             const user = await Central.getUser(req.session.userID, req.session.type, instID);
-            return res.status(200).json({ message: 'Success', courses: user.course });
+            return res.status(200).json({ message: 'Success', courses: user.courses });
         }
     } else {
         return res.status(401).json({ message: 'You do not have the required permissions.' });
