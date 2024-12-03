@@ -1,5 +1,5 @@
 import express from 'express';
-import { debugEnum, powerType } from '../shared.js';
+import { admin_type, debugEnum, powerType } from '../shared.js';
 import { AdminDB } from '../models/admin_db.js';
 import { Central } from '../models/central_db.js';
 
@@ -116,6 +116,37 @@ app.post('/get-powers', async (req, res) => {
         }
         // console.log("POWERS", result.user && result.user.powers);
         return res.status(200).json({ message: "Success", powers: result.user && result.user.powers });
+    } else {
+        return res.status(401).json({ message: 'You do not have the required permissions.' });
+    }
+});
+
+app.post('/get-all-users', async (req, res) => {
+    if (req.session.authenticated === true && req.session.type === admin_type) {
+        const instID = req.session.instID;
+        const { type } = req.body
+        const result = await Central.getCol(instID, type);
+        if (result.message === debugEnum.SUCCESS) {
+            const users = await result.col.find().toArray();
+            return res.status(200).json({ message: "Success", users: users });
+        } else {
+            return res.status(401).json({ message: result.message });
+        }
+    } else {
+        return res.status(401).json({ message: 'You do not have the required permissions.' });
+    }
+});
+
+app.post('/assign-courses', async (req, res) => {
+    if (req.session.authenticated === True && req.session.type === admin_type) {
+        const instID = req.session.instID;
+        const { userID, type, courses } = req.body;
+        const result = await AdminDB.assignCoursesToStudent(userID, type, courses, instID);
+        if (result === debugEnum.SUCCESS) {
+            return res.status(200).json({ message: 'Courses assigned successfully.' });
+        } else {
+            return res.status(401).json({ message: result });
+        }
     } else {
         return res.status(401).json({ message: 'You do not have the required permissions.' });
     }
