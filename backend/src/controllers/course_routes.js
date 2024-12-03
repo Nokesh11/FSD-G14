@@ -47,7 +47,8 @@ app.get('/get-all-course-ids', async (req, res) => {
             return res.status(200).json({ message: 'Success', courses: result });
         } else {
             const user = await Central.getUser(req.session.userID, req.session.type, instID);
-            return res.status(200).json({ message: 'Success', courses: user.courses });
+            console.log("User Courses: ", user.user.courses);
+            return res.status(200).json({ message: 'Success', courses: user.user.courses });
         }
     } else {
         return res.status(401).json({ message: 'You do not have the required permissions.' });
@@ -55,7 +56,7 @@ app.get('/get-all-course-ids', async (req, res) => {
 });
 
 // get all quiz ids of a particulat course
-app.post('/get-all-quizz-ids-of-a-course', async (req, res) => {
+app.post('/get-all-quiz-ids-of-a-course', async (req, res) => {
     if (req.session && req.session.authenticated == true) {
         const instID = req.session.instID;
         const { courseID } = req.body;
