@@ -36,7 +36,7 @@ export class CourseDB {
         const courseID = `${courseName}-${section}-${year}`;
         const res = await Central.getCol(instID, courseID);
         if (res.message === debugEnum.COL_DOES_NOT_EXIST) {
-            const col = Central.mongoClient.db(instID).collection(courseID);
+            const col = await Central.mongoClient.db(instID).collection(courseID);
             await col.insertOne({
                 _id: COURSE_HEADER_ID,
                 teaching_faculty_id: "",
@@ -45,10 +45,9 @@ export class CourseDB {
                 exams: [],
                 attendance: [],
             });
-            Central.mongoClient.db(instID).createCollection(courseID);
-        } else {
-            return res;
+            await Central.mongoClient.db(instID).createCollection(courseID);
         }
+        return res;
     }
 
     static async deleteCourse(courseName, year, section, instID) {

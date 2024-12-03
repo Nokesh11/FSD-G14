@@ -12,11 +12,12 @@ app.post('/add-course', async (req, res) => {
     if (req.session && req.session.powers && req.session.powers.includes(powerType.ALL_COURSES_ACCESS)) {
         const instID = req.session.instID;
         const { courseName, section, year} = req.body;
+        console.log('add-course-body : ', req.body);
         const result = await CourseDB.createCourse(courseName, section, year, instID);
-        if (result === debugEnum.SUCCESS) {
+        if (result.message === debugEnum.SUCCESS) {
             return res.status(200).json({ message: 'Course added successfully.' });
         } else {
-            return res.status(401).json({ message: result });
+            return res.status(401).json({ message: result.message });
         }
     } else {
         return res.status(401).json({ message: 'You do not have the required permissions.' });
