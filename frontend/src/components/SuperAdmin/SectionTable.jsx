@@ -1,7 +1,7 @@
 import React from "react";
 import TableRow from "./TableRow";
 
-const SectionTable = ({ title, sections }) => (
+const SectionTable = ({title, sections}) => (
   <div className="mb-12">
     <table className="min-w-full bg-white border border-gray-200 shadow-lg rounded-lg">
       <thead className="bg-gray-100">

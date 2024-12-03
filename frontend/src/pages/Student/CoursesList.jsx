@@ -1,113 +1,136 @@
-// src/CoursesList.js
-import { React } from "react";
-import { useNavigate } from "react-router-dom";
-import {
-    Grid,
-    Card,
-    CardActionArea,
-    CardContent,
-    Typography,
-    Box,
-    styled,
-} from "@mui/material";
+import React from "react";
+import { Link } from "react-router-dom";
+import { Book, Clock, GraduationCap, TrendingUp } from "lucide-react";
 
-// Sample course data
-const courseData = [
-    {
-        id: 1,
-        title: "Math 101",
-        description: "Understanding the basics of Mathematics.",
-        image: "https://source.unsplash.com/featured/?math",
-    },
-    {
-        id: 2,
-        title: "Physics 101",
-        description: "A journey through the laws of Physics.",
-        image: "https://source.unsplash.com/featured/?physics",
-    },
-    {
-        id: 3,
-        title: "Chemistry 101",
-        description: "Dive into the world of Chemistry.",
-        image: "https://source.unsplash.com/featured/?chemistry",
-    },
-    {
-        id: 4,
-        title: "Computer Science 101",
-        description: "Foundations of Computer Science.",
-        image: "https://source.unsplash.com/featured/?computer",
-    },
-    {
-        id: 5,
-        title: "Computer Science 101",
-        description: "Foundations of Computer Science.",
-        image: "https://source.unsplash.com/featured/?computer",
-    },
-    {
-        id: 6,
-        title: "Computer Science 101",
-        description: "Foundations of Computer Science.",
-        image: "https://source.unsplash.com/featured/?computer",
-    },
-    {
-        id: 7,
-        title: "Computer Science 101",
-        description: "Foundations of Computer Science.",
-        image: "https://source.unsplash.com/featured/?computer",
-    },
-    {
-        id: 8,
-        title: "Computer Science 101",
-        description: "Foundations of Computer Science.",
-        image: "https://source.unsplash.com/featured/?computer",
-    },
-];
-
-
-// Styled components for card
-const StyledCard = styled(Card)(({ theme }) => ({
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    height: "200px", // Set a fixed height for consistency
-    borderRadius: "12px",
-    boxShadow: "0px 4px 20px rgba(0, 0, 0, 0.15)",
-    transition: "transform 0.3s, box-shadow 0.3s",
-    "&:hover": {
-        transform: "scale(1.05)",
-        boxShadow: "0px 8px 30px rgba(0, 0, 0, 0.25)",
-    },
-}));
+const courseData = {
+  1: {
+    title: "Math 101",
+    description: "Basic Mathematics Course",
+    instructor: "Dr. Sarah Johnson",
+    schedule: "Mon, Wed, Fri - 10:00 AM",
+    credits: 3,
+    progress: 85,
+    totalAssignments: 4,
+    totalQuizzes: 3,
+    totalExams: 3
+  },
+  2: {
+    title: "Physics 101",
+    description: "Introduction to Physics",
+    instructor: "Dr. Evelyn Cartwright",
+    schedule: "Tue, Thu - 11:00 AM",
+    credits: 3,
+    progress: 78,
+    totalAssignments: 4,
+    totalQuizzes: 3,
+    totalExams: 3
+  },
+  3: {
+    title: "Chemistry 101",
+    description: "Basic Chemistry Concepts",
+    instructor: "Dr. Michael Brown",
+    schedule: "Mon, Wed - 2:00 PM",
+    credits: 3,
+    progress: 92,
+    totalAssignments: 4,
+    totalQuizzes: 3,
+    totalExams: 3
+  },
+  4: {
+    title: "Computer Science 101",
+    description: "Intro to CS Concepts",
+    instructor: "Dr. James Wilson",
+    schedule: "Tue, Thu - 9:00 AM",
+    credits: 3,
+    progress: 88,
+    totalAssignments: 4,
+    totalQuizzes: 3,
+    totalExams: 3
+  }
+};
 
 const CoursesList = () => {
-    const navigate = useNavigate();
+  const getProgressColor = (progress) => {
+    if (progress >= 90) return 'bg-green-100 text-green-800';
+    if (progress >= 75) return 'bg-blue-100 text-blue-800';
+    return 'bg-yellow-100 text-yellow-800';
+  };
 
-    const handleCourseClick = (courseId) => {
-        navigate(`/student/scores/${courseId}`); // Ensure the path is correct
-    };
+  return (
+    <div className="p-6 max-w-7xl mx-auto">
+      {/* Header */}
+      <div className="bg-white rounded-lg shadow-md border-t-4 border-blue-500 mb-6">
+        <div className="p-6">
+          <h1 className="text-2xl font-bold">Course Performance Dashboard</h1>
+          <p className="text-gray-600 mt-2">Track your academic progress across all courses</p>
+        </div>
+      </div>
 
-    return (
-        <Box sx={{ padding: "20px" }}>
-            <Typography variant="h4" gutterBottom align="center">
-                Available Courses
-            </Typography>
-            <Grid container spacing={4} justifyContent="center">
-                {courseData.map((course) => (
-                    <Grid item xs={12} sm={6} md={3} key={course.id}>
-                        <StyledCard>
-                            <CardActionArea onClick={() => handleCourseClick(course.id)}>
-                                <CardContent>
-                                    <Typography variant="h5" component="div" align="center">
-                                        {course.title}
-                                    </Typography>
-                                </CardContent>
-                            </CardActionArea>
-                        </StyledCard>
-                    </Grid>
-                ))}
-            </Grid>
-        </Box>
-    );
+      {/* Course Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {Object.entries(courseData).map(([id, course]) => (
+          <Link to={`${id}`} key={id}>
+            <div className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
+              <div className="p-6">
+                {/* Course Header */}
+                <div className="flex justify-between items-start mb-4">
+                  <div>
+                    <h2 className="text-xl font-bold">{course.title}</h2>
+                    <p className="text-gray-600 text-sm">{course.description}</p>
+                  </div>
+                  <span className={`px-3 py-1 rounded-full text-sm font-medium ${getProgressColor(course.progress)}`}>
+                    {course.progress}%
+                  </span>
+                </div>
+
+                {/* Course Details */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 text-gray-600">
+                    <GraduationCap className="w-4 h-4" />
+                    <span>{course.instructor}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-gray-600">
+                    <Clock className="w-4 h-4" />
+                    <span>{course.schedule}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-gray-600">
+                    <Book className="w-4 h-4" />
+                    <span>{course.credits} Credits</span>
+                  </div>
+                </div>
+
+                {/* Progress Bar */}
+                <div className="mt-4">
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div
+                      className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                      style={{ width: `${course.progress}%` }}
+                    />
+                  </div>
+                </div>
+
+                {/* Assessment Summary */}
+                <div className="grid grid-cols-3 gap-4 mt-4 text-center text-sm">
+                  <div className="bg-gray-50 p-2 rounded">
+                    <div className="font-semibold">{course.totalQuizzes}</div>
+                    <div className="text-gray-600">Quizzes</div>
+                  </div>
+                  <div className="bg-gray-50 p-2 rounded">
+                    <div className="font-semibold">{course.totalAssignments}</div>
+                    <div className="text-gray-600">Assignments</div>
+                  </div>
+                  <div className="bg-gray-50 p-2 rounded">
+                    <div className="font-semibold">{course.totalExams}</div>
+                    <div className="text-gray-600">Exams</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
 };
 
 export default CoursesList;

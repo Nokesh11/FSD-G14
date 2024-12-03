@@ -24,6 +24,7 @@ import AddIcon from "@mui/icons-material/Add";
 import dayjs from "dayjs";
 import Courses from "./Courses";
 import axios from "axios";
+import AnnouncementModal from "../../components/AddAnnouncements";
 
 function FacultyDashboard() {
     const [selectedDate, setSelectedDate] = useState(dayjs());
@@ -315,6 +316,7 @@ function FacultyDashboard() {
                     <Button onClick={addTask}>Add Task</Button>
                 </DialogActions>
             </Dialog>
+            <AnnouncementModal />
         </div>
     );
 }

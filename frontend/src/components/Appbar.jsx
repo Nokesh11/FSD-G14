@@ -1,10 +1,13 @@
 import React, { useEffect, useContext, useState } from "react";
 import { ChevronFirst, AlignLeft, Settings } from "lucide-react";
 import { sidebarContext } from "../pages/StudentLayout";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 
 export default function AppBar() {
   const { expanded, setExpanded, setIsMobile } = useContext(sidebarContext);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleResize = () => {
@@ -28,6 +31,8 @@ export default function AppBar() {
   }, [setExpanded, setIsMobile]);
 
   const [isHovered, setIsHovered] = useState(false); // State to track hover
+
+  const [menuOpen, setMenuOpen] = useState(false); // State to track menu open
 
   return (
     <div className="relative flex h-16">
@@ -54,9 +59,32 @@ export default function AppBar() {
 
         <h1 className="flex-grow text-gray-600 text-lg">CMS</h1>
 
-        <button className="focus:outline-none">
-          <Settings style={{ color: "#904dd3" }} />
-        </button>
+        <div className="relative">
+          <button
+            className="focus:outline-none"
+            onClick={() => setMenuOpen((curr) => !curr)}
+          >
+            <Settings style={{ color: "#904dd3" }} />
+          </button>
+          {menuOpen && (
+            <div className="absolute right-0 mt-2 w-48 bg-white border rounded shadow-lg">
+              <button
+                className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100"
+                onClick={async () => {
+                  setMenuOpen(false);
+                  localStorage.clear();
+                  sessionStorage.clear();
+                  const res = await axios.get(`${process.env.REACT_APP_BASE_URL}/auth/logout`);
+                  if (res.status === 200) {
+                    navigate("/");
+                  }
+                }}
+              >
+                Logout
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

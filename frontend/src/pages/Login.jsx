@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import "../styles/LoginForm.css";
 import "../App.css";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const validateUsername = (username, isAdmin = false) => {
   if (!username) return "Username is required";
@@ -20,6 +20,7 @@ const validatePassword = (password) => {
 };
 
 export default function LoginForm() {
+  const isAuthenticated = sessionStorage.getItem("isAuthenticated");
   const [isActive, setIsActive] = useState(false);
   const [loginData, setLoginData] = useState({
     instituteId: "",
@@ -40,27 +41,29 @@ export default function LoginForm() {
 
   useEffect(() => {
     const verifyToken = async () => {
-      console.log("Verifying token...");
       const token = localStorage.getItem("token");
       const userID = localStorage.getItem("userID");
       const instID = localStorage.getItem("instID");
       const type = localStorage.getItem("type");
-  
+
       if (!token || !userID || !instID || !type) {
         setLoading(false);
         return;
       }
-  
+
       try {
         const response = await axios.post(
           `${process.env.REACT_APP_BASE_URL}/auth/verify-token`,
           { token, userID, instID, type }
         );
-  
+
         if (response.status === 200) {
+          sessionStorage.setItem("isAuthenticated", true);
           if (type === "admin") {
+            setLoading(false);
             navigate("/faculty/dashboard");
           } else {
+            setLoading(false);
             navigate("/student/dashboard");
           }
         } else {
@@ -75,10 +78,9 @@ export default function LoginForm() {
         setLoading(false);
       }
     };
-  
+
     verifyToken();
-  }, [navigate]); 
-  
+  }, [isAuthenticated]);
 
   if (loading) {
     return <div>Loading...</div>;
@@ -120,6 +122,7 @@ export default function LoginForm() {
           instID: data.instituteId,
         };
 
+        axios.defaults.withCredentials = true;
         const response = await axios.post(
           `${process.env.REACT_APP_BASE_URL}/auth/verify-creds`,
           formattedData
@@ -131,10 +134,14 @@ export default function LoginForm() {
           const userRole = role === "admin" ? "faculty" : "student";
           localStorage.setItem("instID", data.instituteId);
           localStorage.setItem("userID", data.username);
-    
-          navigate(userRole === "faculty" ? "/faculty/dashboard" : "/student/dashboard");
+          sessionStorage.setItem("isAuthenticated", true);
+
+          setLoading(false);
+          navigate(
+            userRole === "faculty" ? "/faculty/dashboard" : "/student/dashboard"
+          );
         } else {
-          setError(response.data.message); 
+          setError(response.data.message);
         }
       } catch (error) {
         console.error("Login failed", error);
@@ -255,12 +262,12 @@ export default function LoginForm() {
           </button>
           <div className="linkTxt animation" style={{ "--i": 5, "--j": 25 }}>
             <p>
-              Are you an admin?{" "}
+              Are you a faculty?{" "}
               <span
                 className="register-link cursor-pointer text-blue-700 font-semibold"
                 onClick={handleRegisterClick}
               >
-                Admin Login
+                faculty Login
               </span>
             </p>
           </div>
@@ -354,6 +361,9 @@ export default function LoginForm() {
           Please login with your credentials.
         </p>
       </div>
+      <p className="fixed bottom-4 right-4 text-sm text-gray-700 hover:text-blue-500 transition-colors duration-300">
+        <Link to={"/admin/login"}>Admin Login</Link>
+      </p>
     </div>
   );
 }

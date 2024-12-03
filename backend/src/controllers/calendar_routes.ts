@@ -16,7 +16,7 @@ app.post('/edit-event', async (req, res) =>
         const result = await Central.getUser(userID, type, instID);
         if (result.message !== debugEnum.SUCCESS)
         {
-            return res.status(401).send({message : result.message});
+            return res.status(401).json({message : result.message});
         }
         const col = result.col;
         let tasks = result.user!.tasks;
@@ -27,9 +27,9 @@ app.post('/edit-event', async (req, res) =>
         }
         console.log(tasks);
         col!.updateOne({_id : userID},{$set : {tasks : tasks}});
-        return res.status(200).send({message : result.message});
+        return res.status(200).json({message : result.message});
     }
-    return res.status(401).send({message : "Unauthorized"});
+    return res.status(401).json({message : "Unauthorized"});
 })
 
 app.get('/get-events', async (req, res) => 
@@ -42,12 +42,15 @@ app.get('/get-events', async (req, res) =>
         const result = await Central.getUser(userID, type, instID);
         if (result.message !== debugEnum.SUCCESS)
         {
-            return res.status(401).send({message : result.message});
+            return res.status(401).json({message : result.message});
         }
         const user = result.user;
         const tasks = user!.tasks;
-        return res.status(200).send({message : "success", "tasks" : tasks})
+        console.log("authorized - get-events")
+        return res.status(200).json({message : "success", "tasks" : tasks})
         
     }
-    return res.status(401).send({message : "Unauthorized"});
+    console.log("Unauthorized - get-events");
+    console.log(req.session);
+    return res.status(401).json({message : "Unauthorized"});
 })
