@@ -13,7 +13,7 @@ import { app as adminRouter } from './controllers/admin_routes';
 import { app as courseRouter } from './controllers/course_routes';
 import { app as ticketRouter } from './controllers/ticket_routes';
 import { app as calendarRouter } from './controllers/calendar_routes';
-
+import {app as attendanceRouter} from './controllers/attendance_routes';
 import { Central } from './models/central_db';
 import { COOKIE_MAX_AGE, COOKIE_SESSION_KEYS, PORT, SECRET } from './config';
 
@@ -65,32 +65,7 @@ app.use('/admin', adminRouter);
 app.use('/course', courseRouter);
 app.use('/calendar', calendarRouter);
 app.use('/ticket', ticketRouter);
-
-const DATA_FILE = './src/data/attendance.json';
-
-// Load existing data or initialize empty
-const loadData = () => {
-  if (fs.existsSync(DATA_FILE)) {
-    return JSON.parse(fs.readFileSync(DATA_FILE));
-  }
-  return { students: [], classes: [], attendance: {} };
-};
-
-const saveData = (data) => {
-  fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
-};
-
-// API Routes
-app.get("/attendance", (req, res) => {
-  const data = loadData();
-  res.json(data);
-});
-
-app.post("/attendance", (req, res) => {
-  const data = req.body;
-  saveData(data);
-  res.json({ message: "Data saved successfully!" });
-});
+app.use('/attendance', attendanceRouter);
 
 
 app.get('/', (req, res) => {

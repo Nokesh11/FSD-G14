@@ -24,6 +24,7 @@ import CoursesList from "./pages/Student/CoursesList";
 import CoursePage from "./pages/Student/CoursePage";
 import ProtectedRoute from "./ProtectedRoute";
 import Unauthorized from "./pages/Unauthorized";
+import QAEManagement from "./pages/Student/QAEManagement";
 
 
 function App() {
@@ -66,6 +67,7 @@ function App() {
             <Route path="docvault" element={<StudentDocVault />} />
             <Route path="timetable" element={<StudentTimetable />} />
             <Route path="almanac" element={<StudentAlmanac />} />
+            <Route path="score" element={<QAEManagement />} />
             <Route path="scores" element={<CoursesList />} />
             <Route path="scores/:courseid" element={<CoursePage />} />
             <Route path="*" element={<Error404 />} />

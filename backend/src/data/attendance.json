@@ -1,64 +1,30 @@
 {
   "students": [
     {
-      "rollNumber": "sdf",
-      "name": "sdg"
+      "rollNumber": "d",
+      "name": "f"
     },
     {
-      "rollNumber": "swdf",
-      "name": "sdf"
+      "rollNumber": "sdggf",
+      "name": "sfdgfd"
     },
     {
-      "rollNumber": "dsfgsfdgsfdg",
-      "name": "fdgdfg"
-    },
-    {
-      "rollNumber": "dfgsfdg",
-      "name": "dsfgsfd"
-    },
-    {
-      "rollNumber": "dsfgsfd",
-      "name": "sdfgsfd"
-    },
-    {
-      "rollNumber": "dfgsfdg",
-      "name": "dfsgdf"
-    },
-    {
-      "rollNumber": "sdfgfdg",
-      "name": "sdfgfdg"
-    },
-    {
-      "rollNumber": "dsfgfdg",
-      "name": "sdfgfdg"
-    },
-    {
-      "rollNumber": "fdgsdfgdfgfdg",
-      "name": "sdfgfdgfdg"
-    },
-    {
-      "rollNumber": "dsffgfdg",
-      "name": "dfgfdg"
+      "rollNumber": "fdg",
+      "name": "sgfgf"
     }
   ],
   "classes": [
-    "Class 1",
-    "asd",
-    "dfsg",
-    "ddafg",
-    "d",
-    "sdf",
-    "sdfsdfse",
-    "g",
-    "df",
-    "dfs",
-    "sdf"
+    "3/12"
   ],
   "attendance": {
-    "sdf": {
-      "Class 1": "bannans",
-      "asd": "true",
-      "dfsg": "1"
+    "d": {
+      "3/12": "1"
+    },
+    "sdggf": {
+      "3/12": "1"
+    },
+    "fdg": {
+      "3/12": "1"
     }
   }
 }

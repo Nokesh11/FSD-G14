@@ -12,7 +12,7 @@ const Attendance = () => {
   useEffect(() => {
     const fetchAttendance = async () => {
       try {
-        const response = await axios.get("http://localhost:5000/attendance");
+        const response = await axios.get(`${process.env.REACT_APP_BASE_URL}/attendance`);
         const { students, classes, attendance } = response.data;
         setStudents(students || []);
         setClasses(classes || []);
@@ -29,7 +29,7 @@ const Attendance = () => {
   const saveAttendance = useCallback(async () => {
     if (!isDataLoaded) return;
     try {
-      await axios.post("http://localhost:5000/attendance", {
+      await axios.post(`${process.env.REACT_APP_BASE_URL}/attendance`, {
         students,
         classes,
         attendance,
@@ -81,11 +81,11 @@ const Attendance = () => {
       justifyContent: 'end',
       padding: '20px',
       backgroundColor: '#f0f2f5',
-      width: '85%',
+      width: '100%',
       overflow: 'hidden'
     }}>
       <div style={{
-        width: '80%',
+        width: '100%',
         backgroundColor: 'white',
         borderRadius: '8px',
         boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
