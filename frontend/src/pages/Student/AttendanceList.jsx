@@ -1,0 +1,109 @@
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  Paper,
+  List,
+  ListItem,
+  Box,
+  Typography,
+  Chip,
+  IconButton,
+} from "@mui/material";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+
+const AttendanceList = () => {
+  const navigate = useNavigate();
+  
+  // Dummy data for courses
+  const courses = [
+    {
+      id: 1,
+      courseName: "Data Structures",
+      section: "A",
+      year: 2024,
+    },
+    {
+      id: 2,
+      courseName: "Database Management",
+      section: "B",
+      year: 2024,
+    },
+    {
+      id: 3,
+      courseName: "Operating Systems",
+      section: "C",
+      year: 2024,
+    }
+  ];
+
+  const handleCourseClick = (course) => {
+    navigate(`${course.id}/`, { 
+      state: { 
+        courseName: course.courseName,
+        section: course.section,
+        year: course.year
+      }
+    });
+  };
+
+  return (
+    <Paper elevation={3} sx={{ p: 3, m: 2, backgroundColor: "#fff" }}>
+      <Typography variant="h4" sx={{ color: "#904dd3", mb: 3 }}>
+        Course Attendance
+      </Typography>
+      
+      <List>
+        {courses.map((course) => (
+          <ListItem 
+            key={course.id}
+            sx={{ 
+              flexDirection: "column", 
+              alignItems: "flex-start",
+              backgroundColor: "#f8f9fa",
+              borderRadius: "8px",
+              mb: 2,
+              p: 2,
+              cursor: "pointer",
+              "&:hover": {
+                backgroundColor: "#f0f0f0",
+                transition: "background-color 0.3s"
+              }
+            }}
+            onClick={() => handleCourseClick(course)}
+          >
+            <Box sx={{ 
+              width: "100%", 
+              display: "flex", 
+              justifyContent: "space-between",
+              alignItems: "center"
+            }}>
+              <Typography variant="h6" sx={{ color: "#333" }}>
+                {course.courseName}
+              </Typography>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                <Chip 
+                  label={`Section ${course.section}`} 
+                  sx={{ backgroundColor: "#904dd3", color: "white" }}
+                />
+                <Chip 
+                  label={course.year} 
+                  sx={{ backgroundColor: "#2196F3", color: "white" }}
+                />
+                <IconButton 
+                  sx={{ 
+                    color: "#904dd3",
+                    "&:hover": { backgroundColor: "rgba(144, 77, 211, 0.1)" }
+                  }}
+                >
+                  <ArrowForwardIcon />
+                </IconButton>
+              </Box>
+            </Box>
+          </ListItem>
+        ))}
+      </List>
+    </Paper>
+  );
+};
+
+export default AttendanceList;
