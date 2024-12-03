@@ -10,23 +10,28 @@ app.post('/create-ticket', async (req, res) => {
         const instID = req.session.instID;
         const userID = req.session.userID;
         const type = req.session.type;
-        const { body, title, toID } = req.body;
+        if (type !== admin_type) {
+            const { body, title, toID } = req.body;
 
-        const result = await Central.getUser(toID, admin_type, instID);
-        if (result.message !== debugEnum.SUCCESS) {
-            return res.status(401).send({ message: "ToID is not an admin or does not exist" });
+            const result = await Central.getUser(toID, admin_type, instID);
+            if (result.message !== debugEnum.SUCCESS) {
+                return res.status(401).send({ message: "ToID is not an admin or does not exist" });
+            }
+
+            const ticket_col = result.instDB.ticket_col;
+            const ticketID = TicketDB.genTicketID(userID, toID);
+            await ticket_col.insertOne({ _id: ticketID, body: body, title: title, 'status' : 'Open' });
+
+            let col = await Central.getCol(instID, type);
+            await col.updateOne({ _id: userID }, { $push: { active_tickets: ticketID } });
+
+            col = await Central.getCol(instID, admin_type);
+            await col.updateOne({ _id: toID }, { $push: { active_tickets: ticketID } });
+
+            return res.status(200).send({ message: "Ticket created successfully" });
+        } else {
+            return res.status(401).send({ message: "Admins cannot create tickets" });
         }
-
-        const ticket_col = result.instDB && result.instDB.ticket_col;
-        const ticketID = TicketDB.genTicketID(userID, toID);
-        await ticket_col.insertOne({ _id: ticketID, body: body, title: title });
-
-        const Colresult = await Central.getCol(instID, type);
-        if (Colresult.col) {
-            await Colresult.col.updateOne({ _id: userID }, { $push: { active_tickets: ticketID } });
-        }
-
-        return res.status(200).send({ message: "Ticket created successfully" });
     }
     return res.status(401).send({ message: "Unauthorized" });
 });
@@ -37,15 +42,15 @@ app.post('/update-ticket-status', async(req, res) => {
         const ticketID = req.body.ticketID;
         const status = req.body.status;
         const instID = req.body.instID;
-        const ticket = await Central.getTicket(ticket_ID, instID);
+        const ticket = await Central.getTicket(ticketID, instID);
         if (ticket == null) {
             return res.status(401).send({ message: "Ticket does not exist" });
         }
-        else if (req.session.userID !== ticketID.split('_')[1])
+        else if (req.session.userID !== ticketID.split('_')[1].split('-')[0])
         {
             return res.status(401).send({ message: "Ticket is not assigned to you" });
         }
-        const result = await TicketDB.changeStage(ticket_ID, status, instID);
+        const result = await TicketDB.changeStage(ticketID, status, instID);
         if (result === debugEnum.SUCCESS) {
             return res.status(200).send({ message: "Ticket status updated successfully" });
         }

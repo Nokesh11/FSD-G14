@@ -30,10 +30,11 @@ export default function FTicketTable() {
     () => [
       {
         Header: "Complete",
-        accessor: "isComplete",
+        id: "complete", // Add unique id
+        accessor: (row) => row.status === "Closed", // Derive from status
         Cell: ({ row }) => (
           <Checkbox
-            checked={row.original.isComplete}
+            checked={row.original.status === "Closed"}
             onChange={() => handleTicketComplete(row.original)}
             sx={{ color: "#904dd3", "&.Mui-checked": { color: "#904dd3" } }}
           />
@@ -51,9 +52,11 @@ export default function FTicketTable() {
   const fetchTickets = async () => {
     setIsLoading(true);
     try {
-      const response = await axios.get(`${process.env.REACT_APP_BASE_URL}/tickets`);
-      const pendingTickets = response.data.filter(ticket => !ticket.isComplete);
-      const completedTickets = response.data.filter(ticket => ticket.isComplete);
+      const response = await axios.get(`${process.env.REACT_APP_BASE_URL}/ticket/get-tickets`);
+      // Ensure response.data is an array before filtering
+      const tickets = Array.isArray(response.data) ? response.data : [];
+      const pendingTickets = tickets.filter(ticket => ticket.status !== "Closed");
+      const completedTickets = tickets.filter(ticket => ticket.status === "Closed");
       setPendingRows(pendingTickets);
       setCompletedRows(completedTickets);
     } catch (error) {
@@ -69,13 +72,12 @@ export default function FTicketTable() {
 
   const handleTicketComplete = async (ticket) => {
     try {
-      await axios.patch(`${process.env.REACT_APP_BASE_URL}/tickets/${ticket.serial}`, {
-        isComplete: true,
+      await axios.patch(`${process.env.REACT_APP_BASE_URL}/ticket/update-ticket-status/${ticket.serial}`, {
         status: "Closed"
       });
       
       const updatedPendingRows = pendingRows.filter(row => row.serial !== ticket.serial);
-      const updatedTicket = { ...ticket, isComplete: true, status: "Closed" };
+      const updatedTicket = { ...ticket, status: "Closed" };
       setPendingRows(updatedPendingRows);
       setCompletedRows([...completedRows, updatedTicket]);
     } catch (error) {
@@ -176,6 +178,7 @@ export default function FTicketTable() {
   };
 
   axios.defaults.withCredentials = true;
+  
   const handleSubmit = async () => {
     try {
       const response = await axios.post(`${process.env.REACT_APP_BASE_URL}/ticket/create-ticket`, {
@@ -183,7 +186,6 @@ export default function FTicketTable() {
         toID: newTicket.recipient,
         title: newTicket.title
       });
-
       await fetchTickets();
       setOpenDialog(false);
       setNewTicket({ title: "", description: "", recipient: "" });
