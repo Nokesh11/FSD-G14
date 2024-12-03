@@ -25,12 +25,14 @@ import "slick-carousel/slick/slick-theme.css";
 import Unauthorized from "./pages/Unauthorized";
 import CoursesList from "./pages/Student/CoursesList";
 import CoursePage from "./pages/Student/CoursePage";
+import QAEManagement from "./pages/Student/QAEManagement";
 import Courses from "./pages/SuperAdmin/Courses";
 import Faculty from "./pages/SuperAdmin/Faculty";
 import Student from "./pages/SuperAdmin/Student";
 import AddCourse from "./pages/SuperAdmin/AddCourse";
 import EditDetails from "./components/SuperAdmin/EditDetails";
 import CoursesAttendance from "./pages/Student/CoursesAttendance";
+import FTicketTable from "./pages/Faculty/PendingTickets";
 
 const RoutesComponent = () => {
   const location = useLocation();
@@ -54,9 +56,9 @@ const RoutesComponent = () => {
         navigate(lastRoute);
       } else if (role !== actualRole) {
         navigate("/unauthorized");
-      } 
-    }else{
-      if(!isAuthenticated){
+      }
+    } else {
+      if (!isAuthenticated) {
         navigate("/");
       }
     }
@@ -99,7 +101,8 @@ const RoutesComponent = () => {
       {/* Faculty Routes */}
       <Route path="/faculty/*" element={<Layout />}>
         <Route path="dashboard" element={<FacultyDashboard />} />
-        <Route path="attendance" element={<Attendance />} />
+        <Route path="attendance" element={<Attendance />} />{" "}
+        <Route path="tickets" element={<FTicketTable />} />
         <Route exact path="docvault" element={<DocVault />} />
         <Route exact path="docvault/:folderPath/*" element={<DocVault />} />
         <Route path="timetable" element={<StudentTimetable />} />
