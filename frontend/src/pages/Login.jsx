@@ -304,7 +304,7 @@ export default function LoginForm() {
               }
               required
             />
-            <label>Admin ID</label>
+            <label>Faculty ID</label>
             {errors.signup.username && (
               <p className="error-message">{errors.signup.username}</p>
             )}
@@ -349,7 +349,7 @@ export default function LoginForm() {
 
       <div className="info-text register">
         <h2 className="animation" style={{ "--i": 17, "--j": 0 }}>
-          Welcome Admin!
+          Welcome Faculty!
         </h2>
         <p className="animation" style={{ "--i": 18, "--j": 1 }}>
           Please login with your credentials.
