@@ -119,8 +119,6 @@ const ScoresList = () => {
                 />
                 <IconButton
                   sx={{
-                <IconButton
-                  sx={{
                     color: "#904dd3",
                     "&:hover": { backgroundColor: "rgba(144, 77, 211, 0.1)" },
                   }}
