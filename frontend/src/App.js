@@ -75,10 +75,10 @@ const RoutesComponent = () => {
         <Route path="dashboard" element={<AdminDashboard />} />
         <Route path="student" element={<Student />} />
         <Route path="student/add" element={<AddUserCurr type="student" />} />
-        <Route path="student/edit/:id" element={<EditDetails />} />
+        <Route path="student/edit/:id" element={<EditDetails type="student" />} />
         <Route path="faculty" element={<Faculty />} />
         <Route path="faculty/add" element={<AddUserCurr type="faculty" />} />
-        <Route path="faculty/edit/:id" element={<EditDetails />} />
+        <Route path="faculty/edit/:id" element={<EditDetails type="faculty" />} />
         <Route path="courses" element={<Courses />} />
         <Route path="courses/add" element={<AddCourse />} />
         <Route path="docVault" element={<DocVault />} />

@@ -1,12 +1,7 @@
 import express from 'express';
-import { admin_type, debugEnum, powerType } from '../shared.js';
+import { admin_type, debugEnum, faculty_type, powerType } from '../shared.js';
 import { AdminDB } from '../models/admin_db.js';
 import { Central } from '../models/central_db.js';
-
-
-const studentColName = "students";
-const facultyColName = "faculty";
-const adminColName = "admins";
 
 export const app = express.Router();
 
@@ -18,22 +13,18 @@ app.post('/create-user', async (req, res) => {
         const { userID, password, type } = req.body;
         const result = await AdminDB.createUser(userID, password, type, instID);
         if (result === debugEnum.SUCCESS) {
-            if (type === facultyColName)
+            if (type === faculty_type)
             {
                 await AdminDB.givePowers(userID, type, instID, powerType.EDIT_EXAM_SCORES);
                 await AdminDB.givePowers(userID, type, instID, powerType.EDIT_ASSIGNMENT_SCORES);
                 await AdminDB.givePowers(userID, type, instID, powerType.EDIT_QUIZ_SCORES);
                 await AdminDB.givePowers(userID, type, instID, powerType.EDIT_ATTENDANCE);
             }
-            else if (type === adminColName) 
+            else if (type === admin_type) 
             {
                 for (const [key, power] of Object.entries(powerType)) {
                     await AdminDB.givePowers(userID, type, instID, power);
                 }  
-            }
-            else 
-            {
-                return res.status(401).json({ message: 'Invalid user type.' });
             }
             return res.status(200).json({ message: 'User created successfully.' });
         } else {
@@ -153,7 +144,7 @@ app.post('/get-user', async (req, res) => {
 });
 
 app.post('/assign-courses', async (req, res) => {
-    if (req.session.authenticated === True && req.session.type === admin_type) {
+    if (req.session.authenticated === true && req.session.type === admin_type) {
         const instID = req.session.instID;
         const { userID, type, courses } = req.body;
         const result = await AdminDB.assignCoursesToStudent(userID, type, courses, instID);

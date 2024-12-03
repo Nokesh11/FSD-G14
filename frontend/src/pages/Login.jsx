@@ -261,7 +261,7 @@ export default function LoginForm() {
                 className="register-link cursor-pointer text-blue-700 font-semibold"
                 onClick={handleRegisterClick}
               >
-                faculty Login
+                Faculty Login
               </span>
             </p>
           </div>

@@ -8,7 +8,6 @@ function AddUserCurr({type}) {
   const [message, setMessage] = useState("");
 
   // Handle form submission for single user
-  axios.defaults.withCredentials = true;
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage(""); // Clear any previous messages
@@ -20,7 +19,7 @@ function AddUserCurr({type}) {
           userID,
           password,
           type,
-        }
+        }, {withCredentials: true}
       );
       setMessage(response.data.message); // Success message
     } catch (error) {

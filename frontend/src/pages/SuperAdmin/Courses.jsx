@@ -1,31 +1,34 @@
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
-import View from '../../components/SuperAdmin/View';
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import CourseView from "../../components/SuperAdmin/View";
 
-function Courses({title}) {
+function Courses() {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
-  useEffect(()=>{
-    try{
-    //   const fetchData = async () => {
-    //     const result = await axios.get(`${process.env.REACT_APP_API_URL}/get-all-courses`);
-    //     setData(result.data.courses);
-    //     setLoading(false);
-    //   }
-    //   fetchData();
-    }catch(e){
-      console.log(e);
-      setLoading(false);
-    }
-  });
+  useEffect(() => {
+    const fetch = async () => {
+      try {
+        axios.defaults.withCredentials = true;
+        const response = await axios.get(
+          `${process.env.REACT_APP_BASE_URL}/course/get-all-course-ids`
+        );
+        setData(response.data.courses);
+        setLoading(false);
+      } catch (e) {
+        console.log(e);
+        setLoading(false);
+      }
+    };
+    fetch();
+  }, []);
 
-//   if(loading) return <p>Loading...</p>;
+    if(loading) return <p>Loading...</p>;
   return (
     <div className="p-8">
       <h1 className="text-2xl font-semibold mb-6 ml-5">Admin Dashboard</h1>
-      <View title={"Courses"} sections={data} />
+      <CourseView title={"Courses"} data={data} />
     </div>
-  )
+  );
 }
 
-export default Courses
+export default Courses;

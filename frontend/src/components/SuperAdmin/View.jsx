@@ -1,16 +1,32 @@
-import { Pencil } from "lucide-react";
+import { Pencil, Trash } from "lucide-react";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "./Button";
+import axios from "axios";
 
-const View = ({ title, data }) => {
+const CourseView = ({ title, data }) => {
+  console.log(data);
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
 
   // Filter data based on the search query
   const filteredData = data?.filter((section) =>
-    section.id.toString().includes(searchQuery)
+    (typeof section === "string" ? section : section.toString()).includes(searchQuery)
   );
+
+  // Handler for delete button
+  const handleDelete = async(courseID) => {
+    if (window.confirm(`Are you sure you want to delete ${title} with ID: ${courseID}?`)) {
+      axios.defaults.withCredentials = true;
+      const response = await axios.post(`${process.env.REACT_APP_BASE_URL}/course/delete-course`, {courseID: courseID});
+      if(response.status === 200) {
+        alert("Course deleted successfully!");
+        window.location.reload();
+      }else{
+        alert("Failed to delete course!");
+      }
+    }
+  };
 
   return (
     <div className="mb-12">
@@ -37,23 +53,33 @@ const View = ({ title, data }) => {
         <tbody>
           {filteredData?.length > 0 ? (
             filteredData?.map((section) => (
-              <tr key={section.id} className="hover:bg-gray-50">
+              <tr key={section} className="hover:bg-gray-50">
                 <td className="py-2 px-6 border-b border-gray-200 leading-tight text-center">
-                  {section.id}
+                  {section}
                 </td>
                 <td className="py-2 px-6 border-b border-gray-200 text-center leading-tight">
                   <div className="flex justify-center space-x-3">
-                    <Button
-                      label="Edit"
-                      Icon={Pencil}
-                      color="bg-green-500"
-                      hoverColor="hover:bg-green-600"
-                      onClick={() => {
-                        navigate(
-                          `/admin/${title.toLowerCase()}/edit/${section.id}`
-                        );
-                      }}
-                    />
+                    {title.toLowerCase() === "courses" ? (
+                      <Button
+                        label="Delete"
+                        Icon={Trash}
+                        color="bg-red-500"
+                        hoverColor="hover:bg-red-600"
+                        onClick={() => handleDelete(section)}
+                      />
+                    ) : (
+                      <Button
+                        label="Edit"
+                        Icon={Pencil}
+                        color="bg-green-500"
+                        hoverColor="hover:bg-green-600"
+                        onClick={() => {
+                          navigate(
+                            `/admin/${title.toLowerCase()}/edit/${section}`
+                          );
+                        }}
+                      />
+                    )}
                   </div>
                 </td>
               </tr>
@@ -74,4 +100,4 @@ const View = ({ title, data }) => {
   );
 };
 
-export default View;
+export default CourseView;
