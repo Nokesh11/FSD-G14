@@ -13,3 +13,5 @@ export const SALT = "The salt is salty";
 export const MONGO_URL = 'mongodb+srv://FDFED:FDFED_430430@cluster0.fq19v.mongodb.net/';
 export const SECRET = 'SECRET BLAH BLAH';
 
+export const MASTER_FOLDER_PATH = '~/Documents/Github/FSD-G14/DOC_VAULT/';
+

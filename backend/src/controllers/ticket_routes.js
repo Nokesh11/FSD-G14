@@ -6,7 +6,7 @@ import { TicketDB } from '../models/tickets_db.js';
 export const app = express.Router();
 
 app.post('/create-ticket', async (req, res) => {
-    if (req.session && req.session.authenticated === true) {
+    if (req.session.authenticated === true) {
         const instID = req.session.instID;
         const userID = req.session.userID;
         const type = req.session.type;
@@ -37,7 +37,7 @@ app.post('/create-ticket', async (req, res) => {
 });
 
 app.post('/update-ticket-status', async(req, res) => {
-    if (req.session && req.session.authenticated === true)
+    if (req.session.authenticated === true)
     {
         const ticketID = req.body.ticketID;
         const status = req.body.status;
@@ -59,7 +59,7 @@ app.post('/update-ticket-status', async(req, res) => {
 });
 
 app.get('/get-tickets', async(req, res) => {
-    if (req.session && req.session.authenticated === true)
+    if (req.session.authenticated === true)
     {
         const instID = req.session.instID;
         const userID = req.session.userID;
@@ -70,5 +70,20 @@ app.get('/get-tickets', async(req, res) => {
             return res.status(200).send({ active_tickets: user.active_tickets, resolved_tickets: user.resolved_tickets });
         }
         return res.status(401).send({ message: result.message });
+    }
+});
+
+// Insecure, have to verifu if the ticket is assigned to the user who is requesting for it.
+// Have to work on the security of this route.
+app.post('/get-ticket-details', async(req, res) => {
+    if (req.session.authenticated === true)
+    {
+        const ticketID = req.body.ticketID;
+        const instID = req.body.instID;
+        const ticket = await TicketDB.getTicket(ticketID, instID);
+        if (ticket == null) {
+            return res.status(401).send({ message: "Ticket does not exist" });
+        }
+        return res.status(200).send({ ticket: ticket });
     }
 });
