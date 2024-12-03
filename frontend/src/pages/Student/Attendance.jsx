@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { CSVLink } from "react-csv";
 import axios from "axios";
 import {
@@ -19,8 +20,13 @@ import {
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 
 const Attendance = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { courseName, section, year } = location.state || {};
+
   const [students, setStudents] = useState([]);
   const [classes, setClasses] = useState([]);
   const [attendance, setAttendance] = useState({});
@@ -33,7 +39,9 @@ const Attendance = () => {
   useEffect(() => {
     const fetchAttendance = async () => {
       try {
-        const response = await axios.get(`${process.env.REACT_APP_BASE_URL}/attendance`);
+        const response = await axios.get(`${process.env.REACT_APP_BASE_URL}/attendance`, {
+          params: { courseName, section, year }
+        });
         const { students, classes, attendance } = response.data;
         setStudents(students || []);
         setClasses(classes || []);
@@ -43,13 +51,18 @@ const Attendance = () => {
         console.error("Error fetching attendance data:", error.message);
       }
     };
-    fetchAttendance();
-  }, []);
+    if (courseName && section) {
+      fetchAttendance();
+    }
+  }, [courseName, section, year]);
 
   const saveAttendance = useCallback(async () => {
     if (!isDataLoaded) return;
     try {
       await axios.post(`${process.env.REACT_APP_BASE_URL}/attendance`, {
+        courseName,
+        section,
+        year,
         students,
         classes,
         attendance,
@@ -57,7 +70,7 @@ const Attendance = () => {
     } catch (error) {
       console.error("Error saving attendance data:", error.message);
     }
-  }, [students, classes, attendance, isDataLoaded]);
+  }, [courseName, section, year, students, classes, attendance, isDataLoaded]);
 
   useEffect(() => {
     saveAttendance();
@@ -99,16 +112,23 @@ const Attendance = () => {
   return (
     <Paper elevation={3} sx={{ p: 3, m: 2, backgroundColor: "#fff" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
-        <h2 style={{ color: "#904dd3", margin: 0 }}>Attendance Management</h2>
+        <div style={{ display: "flex", alignItems: "center" }}>
+          <IconButton 
+            onClick={() => navigate("/attendance")}
+            sx={{ color: "#904dd3", mr: 2 }}
+          >
+            <ArrowBackIcon />
+          </IconButton>
+          <h2 style={{ color: "#904dd3", margin: 0 }}>
+            {courseName} - Section {section} ({year}) Attendance
+          </h2>
+        </div>
         <div style={{ display: "flex", gap: "10px" }}>
           <Button
             startIcon={<AddIcon />}
             variant="contained"
             onClick={() => setOpenAddStudentDialog(true)}
-            sx={{
-              backgroundColor: "#904dd3",
-              "&:hover": { backgroundColor: "#7c40b5" }
-            }}
+            sx={{ backgroundColor: "#904dd3", "&:hover": { backgroundColor: "#7c40b5" } }}
           >
             Add Student
           </Button>
@@ -116,10 +136,7 @@ const Attendance = () => {
             startIcon={<AddIcon />}
             variant="contained"
             onClick={() => setOpenAddClassDialog(true)}
-            sx={{
-              backgroundColor: "#904dd3",
-              "&:hover": { backgroundColor: "#7c40b5" }
-            }}
+            sx={{ backgroundColor: "#904dd3", "&:hover": { backgroundColor: "#7c40b5" } }}
           >
             Add Class
           </Button>
@@ -127,10 +144,7 @@ const Attendance = () => {
             <Button
               startIcon={<FileDownloadIcon />}
               variant="contained"
-              sx={{
-                backgroundColor: "#904dd3",
-                "&:hover": { backgroundColor: "#7c40b5" }
-              }}
+              sx={{ backgroundColor: "#904dd3", "&:hover": { backgroundColor: "#7c40b5" } }}
             >
               Export CSV
             </Button>
@@ -174,7 +188,6 @@ const Attendance = () => {
         </Table>
       </TableContainer>
 
-      {/* Add Student Dialog */}
       <Dialog open={openAddStudentDialog} onClose={() => setOpenAddStudentDialog(false)}>
         <DialogTitle>Add New Student</DialogTitle>
         <DialogContent>
@@ -202,7 +215,6 @@ const Attendance = () => {
         </DialogActions>
       </Dialog>
 
-      {/* Add Class Dialog */}
       <Dialog open={openAddClassDialog} onClose={() => setOpenAddClassDialog(false)}>
         <DialogTitle>Add New Class</DialogTitle>
         <DialogContent>
