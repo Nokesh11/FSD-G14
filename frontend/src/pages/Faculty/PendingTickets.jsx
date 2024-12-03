@@ -7,44 +7,79 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  TextField,
-  IconButton,
-  Checkbox,
+  Typography,
 } from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
-import useMediaQuery from "@mui/material/useMediaQuery";
 
 export default function FTicketTable() {
-  const [tabIndex, setTabIndex] = React.useState(0);
   const [pendingRows, setPendingRows] = React.useState([]);
   const [completedRows, setCompletedRows] = React.useState([]);
-  const [openDialog, setOpenDialog] = React.useState(false);
   const [isLoading, setIsLoading] = React.useState(false);
-  const [newTicket, setNewTicket] = React.useState({
-    title: "",
-    description: "",
-    recipient: "",
-  });
+  const [tabIndex, setTabIndex] = React.useState(0);
+  const [selectedTicket, setSelectedTicket] = React.useState(null);
+  const [openDetailDialog, setOpenDetailDialog] = React.useState(false);
+
+  // Function to parse details from serial number
+  const parseSerialNumber = (serial) => {
+    try {
+      const [ids, timestamp] = serial.split('-');
+      const [fromID, toID] = ids.split('_');
+      return { fromID, toID, timestamp };
+    } catch (error) {
+      console.error("Error parsing serial number:", error);
+      return { fromID: 'N/A', toID: 'N/A', timestamp: serial };
+    }
+  };
 
   const columns = React.useMemo(
     () => [
       {
-        Header: "Complete",
-        id: "complete", // Add unique id
-        accessor: (row) => row.status === "Closed", // Derive from status
-        Cell: ({ row }) => (
-          <Checkbox
-            checked={row.original.status === "Closed"}
-            onChange={() => handleTicketComplete(row.original)}
-            sx={{ color: "#904dd3", "&.Mui-checked": { color: "#904dd3" } }}
-          />
-        )
+        Header: "Serial Number",
+        accessor: "serial",
+        Cell: ({ value }) => value || "N/A"
       },
-      { Header: "Serial Number", accessor: "serial" },
-      { Header: "Status", accessor: "status" },
-      { Header: "Title", accessor: "title" },
-      { Header: "Description", accessor: "description" },
-      { Header: "Recipient", accessor: "recipient" },
+      {
+        Header: "Title",
+        accessor: "title",
+        Cell: ({ value }) => value || "N/A"
+      },
+      {
+        Header: "From",
+        accessor: "fromID",
+        Cell: ({ value }) => value || "N/A"
+      },
+      {
+        Header: "To",
+        accessor: "toID",
+        Cell: ({ value }) => value || "N/A"
+      },
+      {
+        Header: "Created At",
+        accessor: "createdAt",
+        Cell: ({ value }) => {
+          if (!value) return "N/A";
+          try {
+            const match = value.match(/\d{1,2}\.\d{1,2}\.\d{4}-\d{2}:\d{2}:\d{2}/);
+            return match ? match[0] : "N/A";
+          } catch (error) {
+            console.error("Error parsing date:", error);
+            return "N/A";
+          }
+        }
+      },
+      {
+        Header: "Actions",
+        id: "actions",
+        Cell: ({ row }) => (
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={() => handleViewDetails(row.original)}
+            style={{ backgroundColor: "#904dd3", color: "#fff" }}
+          >
+            View Details
+          </Button>
+        )
+      }
     ],
     []
   );
@@ -52,13 +87,53 @@ export default function FTicketTable() {
   const fetchTickets = async () => {
     setIsLoading(true);
     try {
+      axios.defaults.withCredentials = true;
       const response = await axios.get(`${process.env.REACT_APP_BASE_URL}/ticket/get-tickets`);
-      // Ensure response.data is an array before filtering
-      const tickets = Array.isArray(response.data) ? response.data : [];
-      const pendingTickets = tickets.filter(ticket => ticket.status !== "Closed");
-      const completedTickets = tickets.filter(ticket => ticket.status === "Closed");
-      setPendingRows(pendingTickets);
-      setCompletedRows(completedTickets);
+
+      // Process active and resolved tickets with details
+      const processTickets = async (tickets, status) => {
+        return Promise.all(tickets.map(async (serial) => {
+          try {
+            // Fetch ticket details using POST method
+            const detailResponse = await axios.post(
+              `${process.env.REACT_APP_BASE_URL}/ticket/get-ticket-details`,
+              {
+                ticketID: serial
+              }
+            );
+
+            const { fromID, toID, timestamp } = parseSerialNumber(serial);
+
+            return {
+              serial,
+              fromID,
+              toID,
+              title: detailResponse.data.ticket.title || 'N/A',
+              body: detailResponse.data.ticket.body || 'N/A',
+              status,
+              createdAt: timestamp
+            };
+          } catch (error) {
+            console.error(`Error fetching details for ticket ${serial}:`, error);
+            const { fromID, toID, timestamp } = parseSerialNumber(serial);
+            return {
+              serial,
+              fromID,
+              toID,
+              title: 'N/A',
+              body: 'N/A',
+              status,
+              createdAt: timestamp
+            };
+          }
+        }));
+      };
+
+      const formattedActiveTickets = await processTickets(response.data.active_tickets, "Active");
+      const formattedResolvedTickets = await processTickets(response.data.resolved_tickets, "Resolved");
+
+      setPendingRows(formattedActiveTickets);
+      setCompletedRows(formattedResolvedTickets);
     } catch (error) {
       console.error("Error fetching tickets:", error);
     } finally {
@@ -70,30 +145,45 @@ export default function FTicketTable() {
     fetchTickets();
   }, []);
 
-  const handleTicketComplete = async (ticket) => {
-    try {
-      await axios.patch(`${process.env.REACT_APP_BASE_URL}/ticket/update-ticket-status/${ticket.serial}`, {
-        status: "Closed"
-      });
-      
-      const updatedPendingRows = pendingRows.filter(row => row.serial !== ticket.serial);
-      const updatedTicket = { ...ticket, status: "Closed" };
-      setPendingRows(updatedPendingRows);
-      setCompletedRows([...completedRows, updatedTicket]);
-    } catch (error) {
-      console.error("Error updating ticket status:", error);
-    }
-  };
-
-  const isSmallScreen = useMediaQuery("(max-width:730px)");
-
   const handleTabChange = (index) => {
     setTabIndex(index);
   };
 
-  const handleInputChange = (event) => {
-    const { name, value } = event.target;
-    setNewTicket((prevTicket) => ({ ...prevTicket, [name]: value }));
+  const handleViewDetails = (ticket) => {
+    setSelectedTicket(ticket);
+    setOpenDetailDialog(true);
+  };
+
+  const handleCloseDetailDialog = () => {
+    setOpenDetailDialog(false);
+    setSelectedTicket(null);
+  };
+
+  const handleCloseTicket = async () => {
+    if (!selectedTicket) return;
+
+    try {
+      axios.defaults.withCredentials = true;
+
+      await axios.post(`${process.env.REACT_APP_BASE_URL}/ticket/update-ticket-status`, {
+        ticketID: selectedTicket.serial,
+        status: "Closed"
+      });
+
+      // Remove from active tickets and add to completed
+      const updatedPendingRows = pendingRows.filter(row => row.serial !== selectedTicket.serial);
+      const updatedTicket = { ...selectedTicket, status: "Closed" };
+
+      setPendingRows(updatedPendingRows);
+      setCompletedRows([...completedRows, updatedTicket]);
+
+      // Close dialog
+      handleCloseDetailDialog();
+    } catch (error) {
+      console.error("Error closing ticket:", error);
+      // Show error message to the user
+      alert(error.response?.data?.message || "Failed to close ticket");
+    }
   };
 
   const TableComponent = ({ data }) => {
@@ -114,7 +204,7 @@ export default function FTicketTable() {
       return <div>Loading tickets...</div>;
     }
 
-    if (!data || !rows.length) {
+    if (!data || !data.length) {
       return <div>No tickets available</div>;
     }
 
@@ -163,6 +253,10 @@ export default function FTicketTable() {
                         padding: "10px",
                         borderBottom: "1px solid #ddd",
                         color: "black",
+                        maxWidth: cell.column.Header === "Title" ? "200px" : "auto",
+                        overflow: cell.column.Header === "Title" ? "hidden" : "visible",
+                        textOverflow: cell.column.Header === "Title" ? "ellipsis" : "clip",
+                        whiteSpace: cell.column.Header === "Title" ? "nowrap" : "normal"
                       }}
                     >
                       {cell.render("Cell")}
@@ -177,100 +271,42 @@ export default function FTicketTable() {
     );
   };
 
-  axios.defaults.withCredentials = true;
-  
-  const handleSubmit = async () => {
-    try {
-      const response = await axios.post(`${process.env.REACT_APP_BASE_URL}/ticket/create-ticket`, {
-        body: newTicket.description,
-        toID: newTicket.recipient,
-        title: newTicket.title
-      });
-      await fetchTickets();
-      setOpenDialog(false);
-      setNewTicket({ title: "", description: "", recipient: "" });
-    } catch (error) {
-      console.error("Error adding new ticket:", error);
-    }
-  };
-
-  const handleOpenDialog = () => setOpenDialog(true);
-  const handleCloseDialog = () => setOpenDialog(false);
-
   return (
     <div style={styles.card}>
-      {isSmallScreen ? (
-        <IconButton
-          onClick={handleOpenDialog}
-          sx={{
-            position: "absolute",
-            top: "10px",
-            right: "10px",
-            zIndex: 1000,
-            backgroundColor: "#904dd3",
-            color: "#fff",
-          }}
-        >
-          <AddIcon />
-        </IconButton>
-      ) : (
-        <Button
-          variant="contained"
-          onClick={handleOpenDialog}
-          style={{
-            position: "absolute",
-            top: "10px",
-            right: "10px",
-            zIndex: 1000,
-            backgroundColor: "#904dd3",
-            color: "#fff",
-            borderRadius: "5px",
-          }}
-        >
-          Add New Ticket
-        </Button>
-      )}
-
-      <Dialog open={openDialog} onClose={handleCloseDialog}>
-        <DialogTitle>Add New Ticket</DialogTitle>
+      {/* Ticket Details Dialog */}
+      <Dialog
+        open={openDetailDialog}
+        onClose={handleCloseDetailDialog}
+        maxWidth="md"
+        fullWidth
+      >
+        <DialogTitle>Ticket Details</DialogTitle>
         <DialogContent>
-          <TextField
-            autoFocus
-            margin="dense"
-            label="Title"
-            type="text"
-            fullWidth
-            name="title"
-            value={newTicket.title}
-            onChange={handleInputChange}
-          />
-          <TextField
-            margin="dense"
-            label="Description"
-            type="text"
-            fullWidth
-            multiline
-            rows={4}
-            name="description"
-            value={newTicket.description}
-            onChange={handleInputChange}
-          />
-          <TextField
-            margin="dense"
-            label="Recipient"
-            type="text"
-            fullWidth
-            name="recipient"
-            value={newTicket.recipient}
-            onChange={handleInputChange}
-          />
+          {selectedTicket && (
+            <>
+              <Typography variant="h6">Serial Number: {selectedTicket.serial}</Typography>
+              <Typography variant="body1"><strong>Title:</strong> {selectedTicket.title}</Typography>
+              <Typography variant="body1"><strong>Description:</strong> {selectedTicket.body}</Typography>
+              <Typography variant="body1"><strong>From:</strong> {selectedTicket.fromID}</Typography>
+              <Typography variant="body1"><strong>To:</strong> {selectedTicket.toID}</Typography>
+              <Typography variant="body1"><strong>Status:</strong> {selectedTicket.status}</Typography>
+              <Typography variant="body1"><strong>Created At:</strong> {selectedTicket.createdAt}</Typography>
+            </>
+          )}
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleCloseDialog} color="primary">
+          {selectedTicket && selectedTicket.status === "Active" && (
+            <Button
+              onClick={handleCloseTicket}
+              color="secondary"
+              variant="contained"
+              style={{ backgroundColor: "#904dd3", color: "#fff" }}
+            >
+              Close Ticket
+            </Button>
+          )}
+          <Button onClick={handleCloseDetailDialog} color="primary">
             Cancel
-          </Button>
-          <Button onClick={handleSubmit} color="secondary">
-            Submit
           </Button>
         </DialogActions>
       </Dialog>
@@ -284,7 +320,7 @@ export default function FTicketTable() {
             marginRight: "10px",
           }}
         >
-          Pending Tickets
+          Active Tickets
         </Button>
         <Button
           onClick={() => handleTabChange(1)}
@@ -293,7 +329,7 @@ export default function FTicketTable() {
             color: tabIndex === 1 ? "#fff" : "#000",
           }}
         >
-          Completed Tickets
+          Resolved Tickets
         </Button>
       </div>
 
@@ -311,6 +347,5 @@ const styles = {
     padding: "20px",
     boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.1)",
     borderRadius: "10px",
-    backgroundImage: "linear",
   },
 };

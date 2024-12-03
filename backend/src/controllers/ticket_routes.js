@@ -41,7 +41,7 @@ app.post('/update-ticket-status', async(req, res) => {
     {
         const {ticketID, status} = req.body;
         const instID = req.session.instID;
-        const ticket = await Central.getTicket(ticketID, instID);
+        const ticket = await TicketDB.getTicket(ticketID, instID);
         if (ticket == null) {
             return res.status(401).send({ message: "Ticket does not exist" });
         }
@@ -49,7 +49,7 @@ app.post('/update-ticket-status', async(req, res) => {
         {
             return res.status(401).send({ message: "Ticket is not assigned to you" });
         }
-        const result = await TicketDB.changeStage(ticketID, status, instID);
+        const result = await TicketDB.changeTicketStage(ticketID, status, instID);
         if (result === debugEnum.SUCCESS) {
             return res.status(200).send({ message: "Ticket status updated successfully" });
         }
@@ -63,7 +63,7 @@ app.get('/get-tickets', async(req, res) => {
         const instID = req.session.instID;
         const userID = req.session.userID;
         const type = req.session.type;
-        const result = await TicketDB.getCol(instID, type);
+        const result = await Central.getCol(instID, type);
         if (result.col) {
             const user = await result.col.findOne({ _id: userID });
             return res.status(200).send({ active_tickets: user.active_tickets, resolved_tickets: user.resolved_tickets });
@@ -78,7 +78,7 @@ app.post('/get-ticket-details', async(req, res) => {
     if (req.session.authenticated === true)
     {
         const ticketID = req.body.ticketID;
-        const instID = req.body.instID;
+        const instID = req.session.instID;
         const ticket = await TicketDB.getTicket(ticketID, instID);
         if (ticket == null) {
             return res.status(401).send({ message: "Ticket does not exist" });
