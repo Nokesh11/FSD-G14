@@ -59,11 +59,25 @@ const ScoresList = () => {
     });
   };
 
+  useEffect(() => {
+    const fetchCourses = async () => {
+      try {
+        axios.defaults.withCredentials = true;
+        const response = await axios.get(`${process.env.REACT_APP_BASE_URL}/course/get-all-course-ids`);
+        const data = response.data;
+        console.log(data);
+      }
+      catch (error) { console.log(error); }
+    }
+    fetchCourses();
+  }, [])
+
   return (
     <Paper elevation={3} sx={{ p: 3, m: 2, backgroundColor: "#fff" }}>
       <Typography variant="h4" sx={{ color: "#904dd3", mb: 3 }}>
         Course List
       </Typography>
+
 
       <List>
         {courses.map((course) => (
@@ -103,6 +117,8 @@ const ScoresList = () => {
                   label={course.split('-')[1]}
                   sx={{ backgroundColor: "#2196F3", color: "white" }}
                 />
+                <IconButton
+                  sx={{
                 <IconButton
                   sx={{
                     color: "#904dd3",

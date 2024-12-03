@@ -18,7 +18,6 @@ import DocVault from "./pages/DocVault";
 import AdminDashboard from "./pages/SuperAdmin/AdminDashboard";
 import AddUserCurr from "./pages/SuperAdmin/AddUserCurr";
 import Error404 from "./pages/Error-404";
-import ExcelEditor from "./components/ExcelSheet";
 import FacultyDashboard from "./pages/Faculty/FacultyDashboard";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -77,6 +76,7 @@ const RoutesComponent = () => {
       {/* Admin Routes */}
       <Route path="/admin/*" element={<AdminLayout />}>
         <Route path="dashboard" element={<AdminDashboard />} />
+        <Route path="tickets" element={<FTicketTable />} />
         <Route path="student" element={<Student />} />
         <Route path="student/add" element={<AddUserCurr type="student" />} />
         <Route path="student/edit/:id" element={<EditDetails type="student" />} />
@@ -108,7 +108,6 @@ const RoutesComponent = () => {
         <Route path="dashboard" element={<FacultyDashboard />} />
         <Route path="attendance" element={<AttendanceList />} />
         <Route path="attendance/:courseId" element={<Attendance />} />
-        <Route path="tickets" element={<FTicketTable />} />
         <Route exact path="docvault" element={<DocVault />} />
         <Route exact path="docvault/:folderPath/*" element={<DocVault />} />
         <Route path="timetable" element={<StudentTimetable />} />
