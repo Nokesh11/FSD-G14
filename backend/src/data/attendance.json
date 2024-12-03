@@ -1,0 +1,30 @@
+{
+  "students": [
+    {
+      "rollNumber": "d",
+      "name": "f"
+    },
+    {
+      "rollNumber": "sdggf",
+      "name": "sfdgfd"
+    },
+    {
+      "rollNumber": "fdg",
+      "name": "sgfgf"
+    }
+  ],
+  "classes": [
+    "3/12"
+  ],
+  "attendance": {
+    "d": {
+      "3/12": "1"
+    },
+    "sdggf": {
+      "3/12": "1"
+    },
+    "fdg": {
+      "3/12": "1"
+    }
+  }
+}

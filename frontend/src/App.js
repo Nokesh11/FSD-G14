@@ -25,6 +25,9 @@ import "slick-carousel/slick/slick-theme.css";
 import Unauthorized from "./pages/Unauthorized";
 import CoursesList from "./pages/Student/CoursesList";
 import CoursePage from "./pages/Student/CoursePage";
+import ProtectedRoute from "./ProtectedRoute";
+import Unauthorized from "./pages/Unauthorized";
+import QAEManagement from "./pages/Student/QAEManagement";
 import Courses from "./pages/SuperAdmin/Courses";
 import Faculty from "./pages/SuperAdmin/Faculty";
 import Student from "./pages/SuperAdmin/Student";
@@ -99,7 +102,7 @@ const RoutesComponent = () => {
       {/* Faculty Routes */}
       <Route path="/faculty/*" element={<Layout />}>
         <Route path="dashboard" element={<FacultyDashboard />} />
-        <Route path="attendance" element={<ExcelEditor />} />
+        <Route path="attendance" element={<Attendance />} />
         <Route exact path="docvault" element={<DocVault />} />
         <Route exact path="docvault/:folderPath/*" element={<DocVault />} />
         <Route path="timetable" element={<StudentTimetable />} />
