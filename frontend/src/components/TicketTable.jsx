@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import axios from "axios";
 import { useTable } from "react-table";
 import {
@@ -42,23 +42,94 @@ const columns = [
   },
   {
     Header: "Description",
-    accessor: "description",
+    accessor: "body",
   },
   {
     Header: "Recipient",
-    accessor: "recipient",
+    accessor: "toID",
   },
 ];
 
 export default function TicketTable() {
   const [tabIndex, setTabIndex] = React.useState(0);
-  const [pendingRows, setPendingRows] = React.useState(initialPendingRows);
+  const [pendingRows, setPendingRows] = React.useState([]);
+  const [completedRows, setCompletedRows] = React.useState([]);
   const [openDialog, setOpenDialog] = React.useState(false);
   const [newTicket, setNewTicket] = React.useState({
     title: "",
     description: "",
     recipient: "",
   });
+
+  // Function to parse details from serial number
+  const parseSerialNumber = (serial) => {
+    try {
+      const [ids, timestamp] = serial.split('-');
+      const [fromID, toID] = ids.split('_');
+      return { fromID, toID, timestamp };
+    } catch (error) {
+      console.error("Error parsing serial number:", error);
+      return { fromID: 'N/A', toID: 'N/A', timestamp: serial };
+    }
+  };
+
+  const fetchTickets = async () => {
+    try {
+      axios.defaults.withCredentials = true;
+      const response = await axios.get(`${process.env.REACT_APP_BASE_URL}/ticket/get-tickets`);
+
+      // Process active and resolved tickets with details
+      const processTickets = async (tickets, status) => {
+        return Promise.all(tickets.map(async (serial) => {
+          try {
+            // Fetch ticket details using POST method
+            const detailResponse = await axios.post(
+              `${process.env.REACT_APP_BASE_URL}/ticket/get-ticket-details`,
+              {
+                ticketID: serial
+              }
+            );
+
+            const { fromID, toID, timestamp } = parseSerialNumber(serial);
+
+            return {
+              serial,
+              fromID,
+              toID,
+              title: detailResponse.data.ticket.title || 'N/A',
+              body: detailResponse.data.ticket.body || 'N/A',
+              status,
+              createdAt: timestamp
+            };
+          } catch (error) {
+            console.error(`Error fetching details for ticket ${serial}:`, error);
+            const { fromID, toID, timestamp } = parseSerialNumber(serial);
+            return {
+              serial,
+              fromID,
+              toID,
+              title: 'N/A',
+              body: 'N/A',
+              status,
+              createdAt: timestamp
+            };
+          }
+        }));
+      };
+
+      const formattedActiveTickets = await processTickets(response.data.active_tickets, "Active");
+      const formattedResolvedTickets = await processTickets(response.data.resolved_tickets, "Resolved");
+
+      setPendingRows(formattedActiveTickets);
+      setCompletedRows(formattedResolvedTickets);
+    } catch (error) {
+      console.error("Error fetching tickets:", error);
+    }
+  };
+
+  React.useEffect(() => {
+    fetchTickets();
+  }, []);
 
   const isSmallScreen = useMediaQuery("(max-width:730px)");
 
@@ -75,7 +146,7 @@ export default function TicketTable() {
   axios.defaults.withCredentials = true;
   const handleSubmit = async () => {
     try {
-      const response = await axios.post(`${process.env.REACT_APP_BASE_URL}/ticket/create-ticket`, {body: newTicket.description, toID: newTicket.recipient, title: newTicket.title});
+      const response = await axios.post(`${process.env.REACT_APP_BASE_URL}/ticket/create-ticket`, { body: newTicket.description, toID: newTicket.recipient, title: newTicket.title });
 
       // After successful POST request, update the pendingRows state with the new ticket
       const newSerial = pendingRows.length + completedRows.length + 1;
@@ -103,7 +174,7 @@ export default function TicketTable() {
       columns,
       data,
     });
-  
+
     return (
       <table {...getTableProps()} style={{ width: "100%", borderCollapse: "collapse" }}>
         <thead>
@@ -162,7 +233,7 @@ export default function TicketTable() {
       </table>
     );
   };
-  
+
 
   return (
     <div style={styles.card}>
