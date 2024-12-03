@@ -61,7 +61,7 @@ app.post('/get-all-quizz-ids-of-a-course', async (req, res) => {
         const { courseID } = req.body;
         const user = await Central.getUser(req.session.userID, req.session.type, instID);
         if (req.session.type === admin_type || user.courses.includes(courseID)) {
-            const result = await CourseDB.getAllQuizzes(courseID);
+            const result = await CourseDB.get_All_QuizIDs_Given_CourseID(courseID, instID);
             if (result.message === debugEnum.SUCCESS) {
                 return res.status(200).json({ message: 'Success', quizzes: result.quizzes });
             } else {
@@ -79,10 +79,10 @@ app.post('/get-all-quizz-ids-of-a-course', async (req, res) => {
 app.post('/get-all-assignment-ids-of-a-course', async (req, res) => {
     if (req.session && req.session.authenticated == true) {
         const instID = req.session.instID;
-        const { courseName, section, year } = req.body;
+        const { courseID } = req.body;
         const user = await Central.getUser(req.session.userID, req.session.type, instID);
-        if (req.session.type === admin_type || user.courses.includes(`${courseName}-${section}-${year}`)) {
-            const result = await CourseDB.getAllAssignments(courseName, section, year, instID);
+        if (req.session.type === admin_type || user.courses.includes(courseID)) {
+            const result = await CourseDB.get_All_AssignementIDs_Given_CourseID(courseID, instID);
             if (result.message === debugEnum.SUCCESS) {
                 return res.status(200).json({ message: 'Success', assignments: result.assignments });
             } else {
@@ -100,10 +100,10 @@ app.post('/get-all-assignment-ids-of-a-course', async (req, res) => {
 app.post('/get-all-exam-ids-of-a-course', async (req, res) => {
     if (req.session && req.session.authenticated == true) {
         const instID = req.session.instID;
-        const { courseName, section, year } = req.body;
+        const { courseID } = req.body;
         const user = await Central.getUser(req.session.userID, req.session.type, instID);
-        if (req.session.type === admin_type || user.courses.includes(`${courseName}-${section}-${year}`)) {
-            const result = await CourseDB.getAllExams(courseName, section, year, instID);
+        if (req.session.type === admin_type || user.courses.includes(courseID)) {
+            const result = await CourseDB.get_All_ExamIDS_Given_CourseID(courseID, instID);
             if (result.message === debugEnum.SUCCESS) {
                 return res.status(200).json({ message: 'Success', exams: result.exams });
             } else {
@@ -120,6 +120,7 @@ app.post('/get-all-exam-ids-of-a-course', async (req, res) => {
 app.post('/get-all-attendance-dates-of-a-course', async (req, res) => {
     if (req.session && req.session.authenticated == true) {
         const user = await Central.getUser(req.session.userID, req.session.type, req.session.instID);
+        const { courseID } = req.body;
         if (req.type === admin_type || user.courses.includes(courseID)) {
             const courseID = req.body.courseID;
             const instID = req.session.instID;

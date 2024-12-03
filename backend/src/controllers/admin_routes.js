@@ -143,6 +143,9 @@ app.post('/get-user', async (req, res) => {
     }
 });
 
+// Very very very bad code over here (in terms of functionality)
+// this is just replacing the current courses with the new ones
+// it isn't giving a fuck about deleting the user's scores in quizzes, assignments etc.
 app.post('/assign-courses', async (req, res) => {
     if (req.session.authenticated === true && req.session.type === admin_type) {
         const instID = req.session.instID;

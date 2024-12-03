@@ -52,6 +52,7 @@ export class CourseDB {
         }
     }
 
+    // is just dropping the collection, not deleting the course from the user's courses - Bad functionality, very bad functionality
     static async deleteCourse(courseID, instID) {
         const res = await Central.getCol(instID, courseID);
         if (res.message === debugEnum.SUCCESS) {
@@ -377,10 +378,10 @@ export class CourseDB {
     static async get_All_QuizIDs_Given_CourseID(courseID, instID) {
         const res = await Central.getUser(COURSE_HEADER_ID, courseID, instID);
         if (res.message !== debugEnum.SUCCESS) {
-            return res.message;
+            return res;
         }
         const headerDoc = res.user;
-        return headerDoc.quizzes.map(quiz => quiz.name);
+        return {message : debugEnum.SUCCESS, quizzes : headerDoc.quizzes.map(quiz => quiz.name)};
     }
 
     // get all the assignment scores of a particular assignment
