@@ -39,9 +39,9 @@ app.post('/create-ticket', async (req, res) => {
 app.post('/update-ticket-status', async(req, res) => {
     if (req.session.authenticated === true)
     {
+        const instID = req.body.instID;
         const ticketID = req.body.ticketID;
         const status = req.body.status;
-        const instID = req.body.instID;
         const ticket = await Central.getTicket(ticketID, instID);
         if (ticket == null) {
             return res.status(401).send({ message: "Ticket does not exist" });
