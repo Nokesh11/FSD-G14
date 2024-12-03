@@ -89,16 +89,20 @@ const ScoresManagement = () => {
     if (!newItem.name || !newItem.maxMarks) return;
 
     try {
-      const endpoint = `${process.env.REACT_APP_BASE_URL}/add-${dialogType.toLowerCase()}`;
-      await axios.post(endpoint, {
-        courseName,
-        year,
-        section,
+      const endpoint = `${process.env.REACT_APP_BASE_URL}/course/add-${dialogType.toLowerCase()}`;
+      const courseID = `${courseName}-${year}-${section}`;
+      const addData = await axios.post(endpoint, {
+        courseID: courseID, 
         [`${dialogType.toLowerCase()}Name`]: newItem.name,
         maxMarks: parseInt(newItem.maxMarks)
       });
 
-      const response = await axios.get(`${process.env.REACT_APP_BASE_URL}/course-details`, {
+      if (addData.status !== 200) {
+        alert(`Error adding ${dialogType}`);
+        return;
+      }
+
+      const response = await axios.get(`${process.env.REACT_APP_BASE_URL}/course/`, {
         params: { courseName, year, section }
       });
 

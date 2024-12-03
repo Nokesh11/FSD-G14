@@ -1,23 +1,29 @@
-// src/components/Courses.js
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../../stylesheets/courses.css';
+import axios from 'axios';
 
 const Courses = () => {
     const [activeMenu, setActiveMenu] = useState(null);
     const navigate = useNavigate();
+    const [items, setItems] = useState([]);
 
-    const items = [
-        { id: 1, title: 'CA' },
-        { id: 2, title: 'FDFED' },
-        { id: 3, title: 'CP' },
-        { id: 4, title: 'OCW' },
-        { id: 5, title: 'FDFSD' },
-        { id: 6, title: 'WBD' },
-        { id: 7, title: 'BTA' },
-    ];
+    useEffect(() => {
+        const fetchCourses = async () => {
+            try {
+                const response = await axios.get(
+                    `${process.env.REACT_APP_BASE_URL}/course/get-all-course-ids`
+                );
+                setItems(response.data?.courses || []);
+            } catch (error) {
+                console.error("Failed to fetch courses", error);
+            }
+        };
+        fetchCourses();
+    }, []);
 
     const handleMenuClick = (id) => {
+        // Toggle the dropdown for the selected course
         setActiveMenu(activeMenu === id ? null : id);
     };
 
@@ -27,16 +33,16 @@ const Courses = () => {
         // Handle navigation based on the action clicked
         switch (action) {
             case 'Attendance':
-                navigate(`/view/${item.id}`);
+                navigate(`/view/${item}`);
                 break;
             case 'Assignment Marks':
-                navigate(`/edit/${item.id}`);
+                navigate(`/edit/${item}`);
                 break;
             case 'Exam Marks':
-                navigate(`/delete/${item.id}`);
+                navigate(`/delete/${item}`);
                 break;
             case 'Quiz Marks':
-                navigate(`/delete/${item.id}`);
+                navigate(`/delete/${item}`);
                 break;
             default:
                 break;
@@ -47,15 +53,19 @@ const Courses = () => {
         <div className="list-container">
             <ul className="list">
                 {items.map((item) => (
-                    <li key={item.id} id="list-item">
-                        <div><span className="item-title">{item.title}</span></div>
+                    <li key={item} id="list-item">
+                        <div><span className="item-title">{item}</span></div>
 
                         {/* Three-dot menu button */}
-                        <span className="menu-icon" onClick={() => handleMenuClick(item.id)}>
+                        <span
+                            className="menu-icon"
+                            onClick={() => handleMenuClick(item)} // Use `item` for toggle logic
+                        >
                             ⋮
                         </span>
+
                         {/* Dropdown menu */}
-                        {activeMenu === item.id && (
+                        {activeMenu === item && ( // Compare directly with `item`
                             <div className="dropdown-menu">
                                 <ul>
                                     <li onClick={() => handleMenuAction('Attendance', item)}>Attendance</li>
