@@ -49,14 +49,14 @@ const RoutesComponent = () => {
     const pathname = location.pathname;
     const parts = pathname.split("/").filter(Boolean);
     const role = parts[0];
-    if (role && actualRole) {
+    if (role && actualRole && isAuthenticated) {
       if (isAuthenticated && lastRoute && role === actualRole) {
         navigate(lastRoute);
       } else if (role !== actualRole) {
         navigate("/unauthorized");
-      } else if (!isAuthenticated && role === "admin") {
-        navigate("/admin/login");
-      } else if (!isAuthenticated) {
+      } 
+    }else{
+      if(!isAuthenticated){
         navigate("/");
       }
     }
@@ -79,6 +79,7 @@ const RoutesComponent = () => {
         <Route path="courses" element={<Courses />} />
         <Route path="courses/add" element={<AddCourse />} />
         <Route path="docVault" element={<DocVault />} />
+        <Route exact path="docvault/:folderPath/*" element={<DocVault />} />
         <Route path="*" element={<Error404 />} />
       </Route>
 
