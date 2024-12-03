@@ -30,6 +30,7 @@ import Faculty from "./pages/SuperAdmin/Faculty";
 import Student from "./pages/SuperAdmin/Student";
 import AddCourse from "./pages/SuperAdmin/AddCourse";
 import EditDetails from "./components/SuperAdmin/EditDetails";
+import CoursesAttendance from "./pages/Student/CoursesAttendance";
 
 const RoutesComponent = () => {
   const location = useLocation();
@@ -84,7 +85,7 @@ const RoutesComponent = () => {
       {/* Student Routes */}
       <Route path="/student/*" element={<Layout />}>
         <Route path="dashboard" element={<StudentDashboard />} />
-        <Route path="attendance" element={<Attendance />} />
+        <Route path="attendance" element={<CoursesAttendance />} />
         <Route exact path="docvault" element={<DocVault />} />
         <Route exact path="docvault/:folderPath/*" element={<DocVault />} />
         <Route path="timetable" element={<StudentTimetable />} />
