@@ -82,8 +82,9 @@ app.post('/get-all-assignment-ids-of-a-course', async (req, res) => {
         const instID = req.session.instID;
         const { courseID } = req.body;
         const user = await Central.getUser(req.session.userID, req.session.type, instID);
-        if (req.session.type === admin_type || user.courses.includes(courseID)) {
-            const result = await CourseDB.get_All_AssignementIDs_Given_CourseID(courseID, instID);
+        if (req.session.type === admin_type || user.user.courses.includes(courseID)) {
+            const result = await CourseDB.get_All_AssignmentIDs_Given_CourseID(courseID, instID);
+                                        //   get_All_AssignmentIDs_Given_CourseID
             if (result.message === debugEnum.SUCCESS) {
                 return res.status(200).json({ message: 'Success', assignments: result.assignments });
             } else {
@@ -103,7 +104,7 @@ app.post('/get-all-exam-ids-of-a-course', async (req, res) => {
         const instID = req.session.instID;
         const { courseID } = req.body;
         const user = await Central.getUser(req.session.userID, req.session.type, instID);
-        if (req.session.type === admin_type || user.courses.includes(courseID)) {
+        if (req.session.type === admin_type || user.user.courses.includes(courseID)) {
             const result = await CourseDB.get_All_ExamIDS_Given_CourseID(courseID, instID);
             if (result.message === debugEnum.SUCCESS) {
                 return res.status(200).json({ message: 'Success', exams: result.exams });
@@ -135,30 +136,47 @@ app.post('/get-all-attendance-dates-of-a-course', async (req, res) => {
 app.post('/get-all-exam-scores-given-exam-id', async (req, res) => {
     if (req.session.authenticated === true) {
         const type = req.session.type;
-        if (type !== student_type) {
+        if (type !== faculty_type) {
             return res.status(401).json({ message: 'You do not have the required permissions.' });
         } else {
             const courseID = req.body.courseID;
             const instID = req.session.instID;
             if (req.session.type === faculty_type) {
                 const user = await Central.getUser(req.session.userID, req.session.type, instID);
-                if (!user.courses.includes(courseID)) {
+                if (!user.user.courses.includes(courseID)) {
                     return res.status(401).json({ message: 'You do not have the required permissions.' });
                 }
             }
             const examID = req.body.examID;
-            const result = await CourseDB.get_Exam_Scores_of_all_Students_Given_CourseID(courseID, examID, instID);
-            if (result.message === debugEnum.SUCCESS) {
-                return res.status(200).json({ message: 'Success', scores: result.scores });
-            } else {
-                return res.status(401).json({ message: result.message });
-            }
+            const result = await CourseDB.get_Exam_Scores_Of_All_Students_Given_CourseID(courseID, examID, instID);
+            return res.status(200).json({ message: 'Success', scores: result });
         }
+    } else {
+        return res.status(401).json({ message: 'You do not have the required permissions.' });
     }
 });
 
 app.post('/get-all-assignment-scores-given-assignment-id', async (req, res) => {
-
+    if (req.session.authenticated === true) {
+        const type = req.session.type;
+        if (type !== faculty_type) {
+            return res.status(401).json({ message: 'You do not have the required permissions.' });
+        } else {
+            const courseID = req.body.courseID;
+            const instID = req.session.instID;
+            if (req.session.type === faculty_type) {
+                const user = await Central.getUser(req.session.userID, req.session.type, instID);
+                if (!user.user.courses.includes(courseID)) {
+                    return res.status(401).json({ message: 'You do not have the required permissions.' });
+                }
+            }
+            const assignmentID = req.body.examID;
+            const result = await CourseDB.get_Assignment_Scores_Of_All_Students_Given_CourseID(courseID, assignmentID, instID);
+            return res.status(200).json({ message: 'Success', scores: result });
+        }
+    } else {
+        return res.status(401).json({ message: 'You do not have the required permissions.' });
+    }
 });
 
 app.post('/get-all-quiz-scores-given-quiz-id', async (req, res) => {
@@ -179,12 +197,14 @@ app.post('/get-all-quiz-scores-given-quiz-id', async (req, res) => {
             const result = await CourseDB.get_Quiz_Scores_Of_All_Students_Given_CourseID(courseID, quizID, instID);
             return res.status(200).json({ message: 'Success', scores: result });
         }
+    } else {
+        return res.status(401).json({ message: 'You do not have the required permissions.' });
     }
 });
 
 
 app.post('/edit-attendance', async (req, res) => {
-    if (req.session.powers.includes(powerType.EDIT_ATTENDANCE)) {
+    if ( req.session.authenticated === true && req.session.powers.includes(powerType.EDIT_ATTENDANCE)) {
         const courseID = req.body.courseID;
         const instID = req.session.instID;
         const res = Central.getCol(instID, courseID);
@@ -206,7 +226,7 @@ app.post('/edit-attendance', async (req, res) => {
 
 // Editing quiz, assignment, exam scores
 app.post('/edit-quiz-scores', async (req, res) => {
-    if (req.session.powers.includes(powerType.EDIT_QUIZ_SCORES) && req.session.authenticated === true) {
+    if ( req.session.authenticated === true && req.session.powers.includes(powerType.EDIT_QUIZ_SCORES)) {
         const {courseID, studentID, score, quizID } = req.body;
         const instID = req.session.instID;
         const user = await Central.getUser(req.session.userID, req.session.type, instID);
@@ -226,24 +246,18 @@ app.post('/edit-quiz-scores', async (req, res) => {
 });
 
 app.post('/edit-assignment-scores', async (req, res) => {
-    if (req.session.powers.includes(powerType.EDIT_ASSIGNMENT_SCORES) && req.session.authenticated === true) {
-        const {courseID, studentID, score, assignmenmtID } = req.body;
+    if (req.session.authenticated === true && req.session.powers.includes(powerType.EDIT_ASSIGNMENT_SCORES)) {
+        const {courseID, studentID, score, assignmentID } = req.body;
         const instID = req.session.instID;
-        const userID = req.session.userID;
-        let usersCourses = await CourseDB.getCourses(userID, instID, req.session.type);
-        if (usersCourses.message !== debugEnum.SUCCESS) {
-            return res.status(401).json({ message: usersCourses.message });
+        const user = await Central.getUser(req.session.userID, req.session.type, instID);
+        if (!user.user.courses.includes(courseID)) {
+            return res.status(401).json({ message: 'You do not have the required permissions.' });
         } else {
-
-            if (!usersCourses.courses.includes(courseID)) {
-                return res.status(401).json({ message: 'You do not have the required permissions.' });
+            const result = await CourseDB.editAssignmentScore(courseID, assignmentID, studentID, score, instID);
+            if (result === debugEnum.SUCCESS) {
+                return res.status(200).json({ message: 'Success' });
             } else {
-                const result = await CourseDB.editAssignmentScore(courseName, year, section, assignmenmtID, studentID, score, instID);
-                if (result === debugEnum.SUCCESS) {
-                    return res.status(200).json({ message: 'Success' });
-                } else {
-                    return res.status(401).json({ message: result });
-                }
+                return res.status(401).json({ message: result });
             }
         }
     } else {
@@ -252,23 +266,18 @@ app.post('/edit-assignment-scores', async (req, res) => {
 });
 
 app.post('/edit-exam-scores', async (req, res) => {
-    if (req.session.powers.includes(powerType.EDIT_EXAM_SCORES) && req.session.authenticated === true) {
-        const { courseID, studentID, score, examID } = req.body;
+    if ( req.session.authenticated === true && req.session.powers.includes(powerType.EDIT_EXAM_SCORES)) {
+        const {courseID, studentID, score, examID } = req.body;
         const instID = req.session.instID;
-        const userID = req.session.userID;
-        let usersCourses = await CourseDB.getCourses(userID, instID, req.session.type);
-        if (usersCourses.message !== debugEnum.SUCCESS) {
-            return res.status(401).json({ message: usersCourses.message });
+        const user = await Central.getUser(req.session.userID, req.session.type, instID);
+        if (!user.user.courses.includes(courseID)) {
+            return res.status(401).json({ message: 'You do not have the required permissions.' });
         } else {
-            if (!usersCourses.courses.includes(courseID)) {
-                return res.status(401).json({ message: 'You do not have the required permissions.' });
+            const result = await CourseDB.editExamScore(courseID, examID, studentID, score, instID);
+            if (result === debugEnum.SUCCESS) {
+                return res.status(200).json({ message: 'Success' });
             } else {
-                const result = await CourseDB.editExamScore(courseName, year, section, examID, studentID, score, instID);
-                if (result === debugEnum.SUCCESS) {
-                    return res.status(200).json({ message: 'Success' });
-                } else {
-                    return res.status(401).json({ message: result });
-                }
+                return res.status(401).json({ message: result });
             }
         }
     } else {
@@ -358,25 +367,19 @@ app.post('/edit-exam-scores', async (req, res) => {
 app.post('/add-quiz', async (req, res) => {
     if (req.session.authenticated === true && req.session.powers.includes(powerType.ADD_QUIZ)) {
         const { courseID, quizID, maxScore } = req.body;
-        console.log("s1");
         const instID = req.session.instID;
-        const userID = req.session.userID;
         const user = await Central.getUser(req.session.userID, req.session.type, instID);
         if (!user.user.courses.includes(courseID)) {
-            console.log("s3");
             return res.status(401).json({ message: 'You do not have the required permissions.' });
         } else {
             const result = await CourseDB.addQuiz(courseID, quizID, maxScore, instID);
             if (result === debugEnum.SUCCESS) {
                 return res.status(200).json({ message: 'Success' });
             } else {
-                console.log("s4");
                 return res.status(401).json({ message: result });
             }
         }
-        
     } else {
-        console.log("s5");
         return res.status(401).json({ message: 'You do not have the required permissions.' });
     }
 });
@@ -385,20 +388,15 @@ app.post('/add-assignment', async (req, res) => {
     if (req.session.authenticated === true && req.session.powers.includes(powerType.ADD_ASSIGNMENT)) {
         const { courseID, assignmentID, maxScore } = req.body;
         const instID = req.session.instID;
-        const userID = req.session.userID;
-        let usersCourses = await CourseDB.getCourses(userID, instID, req.session.type);
-        if (usersCourses.message !== debugEnum.SUCCESS) {
-            return res.status(401).json({ message: usersCourses.message });
+        const user = await Central.getUser(req.session.userID, req.session.type, instID);
+        if (!user.user.courses.includes(courseID)) {
+            return res.status(401).json({ message: 'You do not have the required permissions.' });
         } else {
-            if (!usersCourses.courses.includes(courseID)) {
-                return res.status(401).json({ message: 'You do not have the required permissions.' });
+            const result = await CourseDB.addAssignment(courseID, assignmentID, maxScore, instID);
+            if (result === debugEnum.SUCCESS) {
+                return res.status(200).json({ message: 'Success' });
             } else {
-                const result = await CourseDB.addAssignment(courseID, assignmentID, maxScore, instID);
-                if (result === debugEnum.SUCCESS) {
-                    return res.status(200).json({ message: 'Success' });
-                } else {
-                    return res.status(401).json({ message: result });
-                }
+                return res.status(401).json({ message: result });
             }
         }
     } else {
@@ -410,20 +408,15 @@ app.post('/add-exam', async (req, res) => {
     if (req.session.authenticated === true && req.session.powers.includes(powerType.ADD_EXAM)) {
         const { courseID, examID, maxScore } = req.body;
         const instID = req.session.instID;
-        const userID = req.session.userID;
-        let usersCourses = await CourseDB.getCourses(userID, instID, req.session.type);
-        if (usersCourses.message !== debugEnum.SUCCESS) {
-            return res.status(401).json({ message: usersCourses.message });
+        const user = await Central.getUser(req.session.userID, req.session.type, instID);
+        if (!user.user.courses.includes(courseID)) {
+            return res.status(401).json({ message: 'You do not have the required permissions.' });
         } else {
-            if (!usersCourses.courses.includes(courseID)) {
-                return res.status(401).json({ message: 'You do not have the required permissions.' });
+            const result = await CourseDB.addExam(courseID, examID, maxScore, instID);
+            if (result === debugEnum.SUCCESS) {
+                return res.status(200).json({ message: 'Success' });
             } else {
-                const result = await CourseDB.addExam(courseID, examID, maxScore, instID);
-                if (result === debugEnum.SUCCESS) {
-                    return res.status(200).json({ message: 'Success' });
-                } else {
-                    return res.status(401).json({ message: result });
-                }
+                return res.status(401).json({ message: result });
             }
         }
     } else {
