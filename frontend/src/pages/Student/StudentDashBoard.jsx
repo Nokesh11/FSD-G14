@@ -34,6 +34,7 @@ function StudentDashboard() {
   const [openDialog, setOpenDialog] = useState(false);
   const [activeTab, setActiveTab] = useState(0); // 0: Classes, 1: Tasks
   const navigate = useNavigate();
+  const [activeTickets, setActiveTickets] = useState(0);
 
   // Get tasks for the selected date
   const selectedDateTasks = tasks[selectedDate.format("YYYY-MM-DD")] || [];
@@ -106,7 +107,13 @@ function StudentDashboard() {
         console.error("Failed to fetch tasks");
       }
     };
+    const getTicketLength = async () => {
+      axios.defaults.withCredentials = true;
+      const response = await axios.get(`${process.env.REACT_APP_BASE_URL}/ticket/get-tickets`);
+      setActiveTickets(response.data.active_tickets.length);
+    }
     getTasks();
+    getTicketLength();
   }, []);
 
   // Handle changing selected date
@@ -165,10 +172,10 @@ function StudentDashboard() {
           >
             <CardContent>
               <Typography variant="h6" gutterBottom>
-                New Tickets
+                Open Tickets
               </Typography>
               <Typography variant="h4" color="error">
-                5 Open
+                {activeTickets} Open
               </Typography>
             </CardContent>
           </Card>

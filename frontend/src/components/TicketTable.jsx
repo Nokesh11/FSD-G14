@@ -17,16 +17,6 @@ function createTicketData(serial, status, title, description, recipient) {
   return { serial, status, title, description, recipient };
 }
 
-const initialPendingRows = [
-  createTicketData(1, "Open", "Login Issue", "Issue with login on the website", "John Doe"),
-  createTicketData(2, "In Progress", "Password Reset Problem", "Unable to reset password from the profile page", "Jane Smith"),
-  createTicketData(4, "Open", "Feature Request", "Request for a new dashboard layout for better performance", "Bob Lee"),
-];
-
-const completedRows = [
-  createTicketData(3, "Closed", "Payment Gateway Bug", "Critical issue in the payment gateway during transactions", "Alice Johnson"),
-];
-
 const columns = [
   {
     Header: "Serial Number",
