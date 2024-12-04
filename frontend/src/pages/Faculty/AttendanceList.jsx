@@ -1,5 +1,6 @@
-import React from "react";
+import React, {useState, useEffect} from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 import {
   Paper,
   List,
@@ -13,35 +14,28 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 
 const AttendanceList = () => {
   const navigate = useNavigate();
+  const [courses, setCourses] = useState([]);
   
   // Dummy data for courses
-  const courses = [
-    {
-      id: 1,
-      courseName: "Data Structures",
-      section: "A",
-      year: 2024,
-    },
-    {
-      id: 2,
-      courseName: "Database Management",
-      section: "B",
-      year: 2024,
-    },
-    {
-      id: 3,
-      courseName: "Operating Systems",
-      section: "C",
-      year: 2024,
-    }
-  ];
+  useEffect(() => {
+    const fetchCourses = async () => {
+      try {
+        const response = await axios.get(
+          `${process.env.REACT_APP_BASE_URL}/course/get-all-course-ids`
+        );
+        setCourses(response.data?.courses || []);
+      } catch (error) {
+        console.error("Failed to fetch courses", error);
+      }
+    };
+    fetchCourses();
+  }, []);
+
 
   const handleCourseClick = (course) => {
-    navigate(`${course.id}/`, { 
+    navigate(`${course}/`, { 
       state: { 
-        courseName: course.courseName,
-        section: course.section,
-        year: course.year
+        courseID: course
       }
     });
   };
@@ -78,15 +72,15 @@ const AttendanceList = () => {
               alignItems: "center"
             }}>
               <Typography variant="h6" sx={{ color: "#333" }}>
-                {course.courseName}
+                {course.split('-')[0]}
               </Typography>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                 <Chip 
-                  label={`Section ${course.section}`} 
+                  label={`Section ${course.split('-')[2]}`} 
                   sx={{ backgroundColor: "#904dd3", color: "white" }}
                 />
                 <Chip 
-                  label={course.year} 
+                  label={course.split('-')[1]} 
                   sx={{ backgroundColor: "#2196F3", color: "white" }}
                 />
                 <IconButton 

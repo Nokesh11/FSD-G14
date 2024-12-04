@@ -33,16 +33,16 @@ const Courses = () => {
         // Handle navigation based on the action clicked
         switch (action) {
             case 'Attendance':
-                navigate(`/view/${item}`);
+                navigate(`/faculty/attendance/${item}`);
                 break;
             case 'Assignment Marks':
-                navigate(`/edit/${item}`);
+                navigate(`/faculty/scores/${item}/assignments`);
                 break;
             case 'Exam Marks':
-                navigate(`/delete/${item}`);
+                navigate(`/faculty/scores/${item}/exams`);
                 break;
             case 'Quiz Marks':
-                navigate(`/delete/${item}`);
+                navigate(`/faculty/scores/${item}/quizzes`);
                 break;
             default:
                 break;

@@ -125,7 +125,7 @@ export class CourseDB {
 
         await col.updateOne(
             { _id: headerID },
-            { $push: { quizzes: { date : date } } }
+            { $push: { attendance: { date : date } } }
         );
 
         const studentDocs = await col.find().toArray();
@@ -134,7 +134,7 @@ export class CourseDB {
             .map(doc =>
                 col.updateOne(
                     { _id: doc._id },
-                    { $push: { quizzes: { date : date, present : 0 } } }
+                    { $push: { attendance: { date : date, present : 0 } } }
                 )
             );
 
