@@ -445,7 +445,7 @@ app.post('/get-all-course-data-student', async (req, res) => {
         }
         const { courseID } = req.body;
         const instID = req.session.instID;
-        const col = await (Central.getCol(instID, courseID)).col;
+        const col = (await Central.getCol(instID, courseID)).col;
         const result = await col.findOne({ _id: req.session.userID });
         return res.status(200).json({ message: 'Success', data: result });
     } else {
