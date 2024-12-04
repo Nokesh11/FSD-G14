@@ -2,6 +2,7 @@ import express from 'express';
 import { admin_type, debugEnum, faculty_type, powerType } from '../shared.js';
 import { AdminDB } from '../models/admin_db.js';
 import { Central } from '../models/central_db.js';
+import { Admin } from 'mongodb';
 
 export const app = express.Router();
 
@@ -19,6 +20,12 @@ app.post('/create-user', async (req, res) => {
                 await AdminDB.givePowers(userID, type, instID, powerType.EDIT_ASSIGNMENT_SCORES);
                 await AdminDB.givePowers(userID, type, instID, powerType.EDIT_QUIZ_SCORES);
                 await AdminDB.givePowers(userID, type, instID, powerType.EDIT_ATTENDANCE);
+                await AdminDB.givePowers(userID, type, instID, powerType.ADD_QUIZ);
+                await AdminDB.givePowers(userID, type, instID, powerType.ADD_EXAM);
+                await AdminDB.givePowers(userID, type, instID, powerType.ADD_ASSIGNMENT);
+                await AdminDB.givePowers(userID, type, instID, powerType.DELETE_QUIZ);
+                await AdminDB.givePowers(userID, type, instID, powerType.DELETE_EXAM);
+                await AdminDB.givePowers(userID, type, instID, powerType.DELETE_ASSIGNMENT);
             }
             else if (type === admin_type) 
             {
@@ -150,7 +157,7 @@ app.post('/assign-courses', async (req, res) => {
     if (req.session.authenticated === true && req.session.type === admin_type) {
         const instID = req.session.instID;
         const { userID, type, courses } = req.body;
-        const result = await AdminDB.assignCoursesToStudent(userID, type, courses, instID);
+        const result = await AdminDB.assignCoursesToUser(userID, type, courses, instID);
         if (result === debugEnum.SUCCESS) {
             return res.status(200).json({ message: 'Courses assigned successfully.' });
         } else {

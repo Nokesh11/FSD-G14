@@ -22,35 +22,82 @@ import {
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 
 const Quizzes = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { courseId } = useParams(); 
+  const { courseId } = useParams();
   const courseID = courseId;
   const [students, setStudents] = useState([]);
   const [quizzes, setQuizzes] = useState([]);
   const [scores, setScores] = useState({});
   const [openDialog, setOpenDialog] = useState(false);
   const [newQuiz, setNewQuiz] = useState({ name: "", maxMarks: "" });
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchQuizData = async () => {
       try {
+        // Fetch all quiz IDs
         const response = await axios.post(
           `${process.env.REACT_APP_BASE_URL}/course/get-all-quiz-ids-of-a-course`,
           { courseID: courseID },
           { withCredentials: true }
         );
-        console.log(response.data);
-        // setStudents(response.data.students || []);
-        // setQuizzes(response.data.quizzes || []);
-        // setScores(response.data.scores || {});
+
+        const quizzes = response.data.quizzes || [];
+        setQuizzes(quizzes);
+
+        if (quizzes.length > 0) {
+          // Fetch students from the first quiz
+          const firstQuiz = quizzes[0].name;
+          const getStudents = await axios.post(
+            `${process.env.REACT_APP_BASE_URL}/course/get-all-quiz-scores-given-quiz-id`,
+            { quizID: firstQuiz, courseID: courseID },
+            { withCredentials: true }
+          );
+
+          const students = getStudents.data.scores.map(
+            (student) => student.studentID
+          );
+          setStudents(students || []);
+
+          // Fetch scores for all quizzes in parallel
+          const quizScoresResponses = await Promise.all(
+            quizzes.map((quiz) =>
+              axios.post(
+                `${process.env.REACT_APP_BASE_URL}/course/get-all-quiz-scores-given-quiz-id`,
+                { quizID: quiz.name, courseID: courseID },
+                { withCredentials: true }
+              )
+            )
+          );
+
+          // Process scores data and update state immutably
+          let allScores = {};
+          quizScoresResponses.forEach((quizResponse) => {
+            console.log(quizResponse.data);
+            (quizResponse.data.scores || []).forEach((item) => {
+              const studentID = item.studentID;
+              const quizName = item.score?.name;
+              const marks = item.score?.marks;
+              console.log(studentID, quizName, marks);
+              if (!allScores[studentID]) {
+                allScores[studentID] = {};
+              }
+              allScores[studentID][quizName] = marks;
+            });
+          });
+
+          setScores(allScores);
+          setLoading(false);
+        }
       } catch (error) {
         console.error("Error fetching quiz data:", error);
+        setLoading(false);
       }
     };
+
     if (courseID) {
       fetchQuizData();
     }
@@ -59,27 +106,49 @@ const Quizzes = () => {
   const handleAddQuiz = async () => {
     if (!newQuiz.name || !newQuiz.maxMarks) return;
     try {
-      await axios.post(`${process.env.REACT_APP_BASE_URL}/add-quiz`, {
-        courseID: courseID,
-        quizName: newQuiz.name,
-        maxMarks: parseInt(newQuiz.maxMarks),
-      });
-      setQuizzes([...quizzes, newQuiz]);
-      setOpenDialog(false);
-      setNewQuiz({ name: "", maxMarks: "" });
+      const response = await axios.post(
+        `${process.env.REACT_APP_BASE_URL}/course/add-quiz`,
+        {
+          courseID: courseID,
+          quizID: newQuiz.name,
+          maxScore: parseInt(newQuiz.maxMarks),
+        }
+      );
+      if (response.status === 200) {
+        setQuizzes([...quizzes, newQuiz]);
+        setNewQuiz({ name: "", maxMarks: "" });
+        setOpenDialog(false);
+      }
     } catch (error) {
       console.error("Error adding quiz:", error);
     }
   };
 
   const updateScore = (studentId, quizName, score) => {
-    setScores((prev) => ({
-      ...prev,
-      [studentId]: {
-        ...prev[studentId],
-        [quizName]: parseFloat(score),
-      },
-    }));
+    try {
+      const response = axios.post(
+        `${process.env.REACT_APP_BASE_URL}/course/edit-quiz-scores`,
+        {
+          courseID: courseID,
+          studentID: studentId,
+          score: score,
+          quizID: quizName,
+        },
+        { withCredentials: true }
+      );
+      if (response.status === 200) {
+        console.log("Score updated successfully");
+        setScores((prev) => ({
+          ...prev,
+          [studentId]: {
+            ...prev[studentId],
+            [quizName]: parseFloat(score),
+          },
+        }));
+      }
+    } catch (err) {
+      console.log("Error updating score");
+    }
   };
 
   const exportData = () => {
@@ -95,6 +164,14 @@ const Quizzes = () => {
       ),
     }));
   };
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+
+  console.log(students[0]);
+  console.log(quizzes[0].name);
+  console.log(scores);
 
   return (
     <Paper elevation={3} sx={{ p: 3, m: 2, backgroundColor: "#fff" }}>
@@ -114,7 +191,7 @@ const Quizzes = () => {
               variant="h6"
               sx={{ ml: 2, color: "#666" }}
             >
-              Section {courseID?.split('-')[2]} | {courseID?.split('-')[1]}
+              Section {courseID?.split("-")[2]} | {courseID?.split("-")[1]}
             </Typography>
           </Typography>
         </Box>
@@ -158,11 +235,6 @@ const Quizzes = () => {
               >
                 Student ID
               </TableCell>
-              <TableCell
-                sx={{ backgroundColor: "#f5f5f5", fontWeight: "bold" }}
-              >
-                Name
-              </TableCell>
               {quizzes.map((quiz, index) => (
                 <TableCell
                   key={index}
@@ -174,19 +246,31 @@ const Quizzes = () => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {students.map((student) => (
-              <TableRow key={student.id} hover>
-                <TableCell>{student.id}</TableCell>
-                <TableCell>{student.name}</TableCell>
-                {quizzes.map((quiz, index) => (
+            {students?.map((student) => (
+              <TableRow key={student} hover>
+                <TableCell>{student}</TableCell>
+                {quizzes?.map((quiz, index) => (
                   <TableCell key={index}>
                     <TextField
                       type="number"
                       size="small"
-                      value={scores[student.id]?.[quiz.name] || ""}
-                      onChange={(e) =>
-                        updateScore(student.id, quiz.name, e.target.value)
-                      }
+                      value={scores[student]?.[quiz.name]} // Ensure the input is not undefined
+                      onChange={(e) => {
+                        // Update the scores state as the user types
+                        const newScore = e.target.value;
+                        setScores((prevScores) => ({
+                          ...prevScores,
+                          [student]: {
+                            ...prevScores[student],
+                            [quiz.name]: newScore,
+                          },
+                        }));
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          updateScore(student, quiz.name, e.target.value);
+                        }
+                      }}
                       sx={{ width: "100px" }}
                     />
                   </TableCell>

@@ -9,7 +9,7 @@ const COURSE_HEADER_ID = "__MAIN__";
 export class CourseDB {
 
     static async getCourses_given_userID(userId, instID, type) {
-        let returnObj = new getCoursesRes();
+        let returnObj = {};
         const data = await Central.getUser(userId, type, instID);
         if (data.message !== debugEnum.SUCCESS) {
             returnObj.message = data.message;
@@ -17,6 +17,7 @@ export class CourseDB {
         }
         const user = data.user;
         returnObj.message = debugEnum.SUCCESS;
+        
         if (type === admin_type) {
             returnObj.courses = user.courses;
             return returnObj;
@@ -306,7 +307,8 @@ export class CourseDB {
         }
         const student = data.user;
         let quizzes = student.quizzes;
-        quizzes[quizIndex] = score;
+        console.log(quizzes);
+        quizzes[quizIndex].marks = score;
         await col.updateOne({ _id: studentID }, { $set: { quizzes: quizzes } });
         return debugEnum.SUCCESS;
     }
@@ -359,13 +361,8 @@ export class CourseDB {
     static async get_Quiz_Scores_Of_All_Students_Given_CourseID(courseID, quizID, instID) {
 
         const res = await Central.getCol(instID, courseID);
-        if (res.message !== debugEnum.SUCCESS) {
-            return res;
-        }
         const col = res.col;
-        const students = await col.find().toArray();
-        // remove the header doc whose id is (__MAIN__)
-
+        const students = (await col.find().toArray()).filter(student => student._id !== COURSE_HEADER_ID);
 
         const quizScores = students.map(student => {
             const quizIndex = student.quizzes.findIndex(quiz => quiz.name === quizID);
@@ -381,7 +378,8 @@ export class CourseDB {
             return res;
         }
         const headerDoc = res.user;
-        return {message : debugEnum.SUCCESS, quizzes : headerDoc.quizzes.map(quiz => quiz.name)};
+        // return {message : debugEnum.SUCCESS, quizzes : headerDoc.quizzes.map(quiz => quiz.name)};
+        return {message : debugEnum.SUCCESS, quizzes : headerDoc.quizzes};
     }
 
     // get all the assignment scores of a particular assignment

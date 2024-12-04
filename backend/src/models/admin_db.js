@@ -87,22 +87,23 @@ export class AdminDB {
         }
     }
 
-    static async assignCoursesToStudent(userID, type, courses, instID) {
+    static async assignCoursesToUser(userID, type, courses, instID) {
         const data = await Central.getUser(userID, type, instID);
         if (data.message !== debugEnum.SUCCESS) {
             return data.message;
         } else {
             await data.col.updateOne({ _id: userID }, { $set: { courses: courses } });
-            return debugEnum.SUCCESS;
-        }
-    }
-
-    static async assignCoursesToFaculty(userID, type, courses, instID) {
-        const data = await Central.getUser(userID, type, instID);
-        if (data.message !== debugEnum.SUCCESS) {
-            return data.message;
-        } else {
-            await data.col.updateOne({ _id: userID }, { $set: { courses: courses } });
+            // iterate through courses
+            for (const course of courses) {
+                // console.log("course", course);
+                var col = (await Central.getCol(instID, course));
+                console.log(col.message);
+                col = col.col;
+                var doc = await col.findOne({ _id: userID });
+                if (doc === null){
+                    await col.insertOne({ _id: userID, exams: [] , attendance: [] , quizzes : [], assigments : [] });
+                }
+            }
             return debugEnum.SUCCESS;
         }
     }
