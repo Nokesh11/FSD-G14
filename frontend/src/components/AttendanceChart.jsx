@@ -1,10 +1,28 @@
-import React, { PureComponent } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PieChart, Pie, Cell, Label } from 'recharts';
 import Slider from "react-slick";
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
+import axios from 'axios'; // Assuming you're using axios for fetching data
 
-// Mock data for different subjects
+// Mock function to simulate fetching subjects from an API
+const fetchSubjects = async () => {
+    // Replace with your API call to fetch subjects
+    const response = await axios.get(`${process.env.REACT_APP_BASE_URL}/course/get-all-course-ids`);
+    return response.data; 
+};
+
+const COLORS = [
+    ['#0088FE', '#f7f7f7'],
+    ['#FFBB28', '#f7f7f7'],
+    ['#FF6384', '#f7f7f7'],
+    ['#4BC0C0', '#f7f7f7'],
+    ['#9966FF', '#f7f7f7'],
+    ['#66FF66', '#f7f7f7'],
+    ['#66FF66', '#f7f7f7'],
+    ['#66FF66', '#f7f7f7'],
+];
+
 const subjects = [
     { name: 'FDFED', attended: 25, unattended: 5 },
     { name: 'ICS', attended: 22, unattended: 8 },
@@ -14,18 +32,35 @@ const subjects = [
     { name: 'IDA', attended: 18, unattended: 12 },
 ];
 
-// Colors for attended portion (unattended will be white)
-const COLORS = [
-    ['#0088FE', '#f7f7f7'], // FDFED
-    ['#FFBB28', '#f7f7f7'], // ICS
-    ['#FF6384', '#f7f7f7'], // BTA
-    ['#4BC0C0', '#f7f7f7'], // NLP
-    ['#9966FF', '#f7f7f7'], // CGM
-    ['#66FF66', '#f7f7f7'], // IDA
-];
+const AttendanceChart = () => {
+    let [subjects, setSubjects] = useState([]); // State for subjects
+    const [loading, setLoading] = useState(true); // State to handle loading state
+     subjects = [
+        { name: 'FDFED', attended: 25, unattended: 5 },
+        { name: 'ICS', attended: 22, unattended: 8 },
+        { name: 'BTA', attended: 27, unattended: 3 },
+        { name: 'NLP', attended: 28, unattended: 2 },
+        { name: 'CGM', attended: 20, unattended: 10 },
+        { name: 'IDA', attended: 18, unattended: 12 },
+    ];
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const subjectsData = await fetchSubjects();
+                console.log('Fetched subjects:', subjectsData);
+                setSubjects(subjectsData); // Set the fetched subjects
+            } catch (error) {
+                console.error('Error fetching subjects:', error);
+            } finally {
+                setLoading(false); // Set loading to false once data is fetched
+            }
+        };
 
-export default class AttendanceChart extends PureComponent {
-    renderPieChart = (subject, index) => (
+        fetchData();
+    }, []);
+
+    // Render Pie chart for each subject
+    const renderPieChart = (subject, index) => (
         <div key={index} style={styles.chartContainer}>
             <PieChart width={200} height={200}>
                 <Pie
@@ -58,45 +93,44 @@ export default class AttendanceChart extends PureComponent {
         </div>
     );
 
-    render() {
-        // Slick slider settings
-        const settings = {
-            dots: true,
-            infinite: true,
-            speed: 500,
-            slidesToShow: 3, // Show 3 charts at once
-            slidesToScroll: 3,
-            responsive: [
-                {
-                    breakpoint: 768,
-                    settings: {
-                        slidesToShow: 1, // Show 1 chart at once for small screens
-                        slidesToScroll: 1,
-                    },
+    // Slick slider settings
+    const settings = {
+        dots: true,
+        infinite: true,
+        speed: 500,
+        slidesToShow: 3, // Show 3 charts at once
+        slidesToScroll: 3,
+        responsive: [
+            {
+                breakpoint: 768,
+                settings: {
+                    slidesToShow: 1, // Show 1 chart at once for small screens
+                    slidesToScroll: 1,
                 },
-            ],
-        };
+            },
+        ],
+    };
 
-        return (
-            <div style={styles.card}>
-                <Slider {...settings}>
-                    {subjects.map((subject, index) => this.renderPieChart(subject, index))}
-                </Slider>
-            </div>
-        );
+    if (loading) {
+        return <div>Loading...</div>; // Show loading while data is being fetched
     }
-}
+
+    return (
+        <div style={styles.card}>
+            <Slider {...settings}>
+                {subjects.map((subject, index) => renderPieChart(subject, index))}
+            </Slider>
+        </div>
+    );
+};
 
 // Simple card styles
 const styles = {
     card: {
         width: '100%',
         height: '100%',
-        // boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-        borderRadius: '8px',
-        // backgroundImage: 'linear-gradient(to bottom, #904dd3, #6d28d9)',
         padding: '1rem',
-        color: "#ffffff"
+        color: "#ffffff",
     },
     chartContainer: {
         textAlign: 'center',
@@ -109,3 +143,5 @@ const styles = {
         textAlign: 'center',
     },
 };
+
+export default AttendanceChart;

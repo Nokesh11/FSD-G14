@@ -438,7 +438,7 @@ app.post('/add-attendance-date', async (req, res) => {
 
 
 // get for all the stuff
-app.get('/get-all-course-data-student', async (req, res) => {
+app.post('/get-all-course-data-student', async (req, res) => {
     if (req.session && req.session.authenticated === true) {
         if (req.session.type !== student_type) {
             return res.status(401).json({ message: 'You do not have the required permissions.' });
@@ -446,7 +446,7 @@ app.get('/get-all-course-data-student', async (req, res) => {
         const { courseID } = req.body;
         const instID = req.session.instID;
         const col = Central.getCol(instID, courseID);
-        const result = await col.findOne({ _id: userID });
+        const result = await col.findOne({ _id: req.session.userID });
         return res.status(200).json({ message: 'Success', data: result });
     } else {
         return res.status(401).json({ message: 'You do not have the required permissions.' });
