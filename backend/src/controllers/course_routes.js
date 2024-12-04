@@ -84,7 +84,6 @@ app.post('/get-all-assignment-ids-of-a-course', async (req, res) => {
         const user = await Central.getUser(req.session.userID, req.session.type, instID);
         if (req.session.type === admin_type || user.user.courses.includes(courseID)) {
             const result = await CourseDB.get_All_AssignmentIDs_Given_CourseID(courseID, instID);
-                                        //   get_All_AssignmentIDs_Given_CourseID
             if (result.message === debugEnum.SUCCESS) {
                 return res.status(200).json({ message: 'Success', assignments: result.assignments });
             } else {
@@ -105,7 +104,7 @@ app.post('/get-all-exam-ids-of-a-course', async (req, res) => {
         const { courseID } = req.body;
         const user = await Central.getUser(req.session.userID, req.session.type, instID);
         if (req.session.type === admin_type || user.user.courses.includes(courseID)) {
-            const result = await CourseDB.get_All_ExamIDS_Given_CourseID(courseID, instID);
+            const result = await CourseDB.get_All_ExamIDs_Given_CourseID(courseID, instID);
             if (result.message === debugEnum.SUCCESS) {
                 return res.status(200).json({ message: 'Success', exams: result.exams });
             } else {
@@ -121,17 +120,46 @@ app.post('/get-all-exam-ids-of-a-course', async (req, res) => {
 
 app.post('/get-all-attendance-dates-of-a-course', async (req, res) => {
     if (req.session && req.session.authenticated == true) {
-        const user = await Central.getUser(req.session.userID, req.session.type, req.session.instID);
+        const instID = req.session.instID;
         const { courseID } = req.body;
-        if (req.type === admin_type || user.courses.includes(courseID)) {
+        const user = await Central.getUser(req.session.userID, req.session.type, instID);
+        if (req.session.type === admin_type || user.user.courses.includes(courseID)) {
+            const result = await CourseDB.get_All_Attendance_Dates_Given_CourseID(courseID, instID);
+            if (result.message === debugEnum.SUCCESS) {
+                return res.status(200).json({ message: 'Success', dates: result.dates });
+            } else {
+                return res.status(401).json({ message: result.message });
+            }
+        } else {
+            return res.status(401).json({ message: 'You do not have the required permissions.' });
+        }
+    } else {
+        return res.status(401).json({ message: 'You do not have the required permissions.' });
+    }
+});
+
+app.post('/get-all-attendance-given-date', async (req, res) => {
+    if (req.session.authenticated === true) {
+        const type = req.session.type;
+        if (type !== faculty_type) {
+            return res.status(401).json({ message: 'You do not have the required permissions.' });
+        } else {
             const courseID = req.body.courseID;
             const instID = req.session.instID;
-            const res = Central.getCol(instID, courseID);
-            // Have to complete this
+            if (req.session.type === faculty_type) {
+                const user = await Central.getUser(req.session.userID, req.session.type, instID);
+                if (!user.user.courses.includes(courseID)) {
+                    return res.status(401).json({ message: 'You do not have the required permissions.' });
+                }
+            }
+            const date = req.body.date;
+            const result = await CourseDB.get_Attendance_Of_All_Students_Given_Date(courseID, date, instID);
+            return res.status(200).json({ message: 'Success', attendance: result });
         }
-    }
-    return res.status(401).json({ message: 'You do not have the required permissions.' });
-});
+    } else {
+        return res.status(401).json({ message: 'You do not have the required permissions.' });
+    }    
+})
 
 app.post('/get-all-exam-scores-given-exam-id', async (req, res) => {
     if (req.session.authenticated === true) {
@@ -148,7 +176,7 @@ app.post('/get-all-exam-scores-given-exam-id', async (req, res) => {
                 }
             }
             const examID = req.body.examID;
-            const result = await CourseDB.get_Exam_Scores_Of_All_Students_Given_CourseID(courseID, examID, instID);
+            const result = await CourseDB.get_Exam_Scores_Of_All_Students_Given_ExamID(courseID, examID, instID);
             return res.status(200).json({ message: 'Success', scores: result });
         }
     } else {
@@ -194,7 +222,7 @@ app.post('/get-all-quiz-scores-given-quiz-id', async (req, res) => {
                 }
             }
             const quizID = req.body.quizID;
-            const result = await CourseDB.get_Quiz_Scores_Of_All_Students_Given_CourseID(courseID, quizID, instID);
+            const result = await CourseDB.get_Quiz_Scores_Of_All_Students_Given_QuizID(courseID, quizID, instID);
             return res.status(200).json({ message: 'Success', scores: result });
         }
     } else {
@@ -204,20 +232,21 @@ app.post('/get-all-quiz-scores-given-quiz-id', async (req, res) => {
 
 
 app.post('/edit-attendance', async (req, res) => {
-    if ( req.session.authenticated === true && req.session.powers.includes(powerType.EDIT_ATTENDANCE)) {
-        const courseID = req.body.courseID;
+    // let it be edit exam for now to give access for faculty
+    if ( req.session.authenticated === true && req.session.powers.includes(powerType.EDIT_EXAM_SCORES)) {
+        const { studentID, courseID, date, attendance } = req.body;
         const instID = req.session.instID;
-        const res = Central.getCol(instID, courseID);
-        if (res.message !== debugEnum.SUCCESS) {
-            return res.status(401).json({ message: res.message });
-        } else{
-            const col = res.col;
-            const { date, studentID, status } = req.body;
-            // const result = await col.updateOne
-            // I forgot :melting emoji
+        const user = await Central.getUser(req.session.userID, req.session.type, instID);
+        if (!user.user.courses.includes(courseID)) {
+            return res.status(401).json({ message: 'You do not have the required permissions.' });
+        } else {
+            const result = await CourseDB.editAttendance(courseID, date, studentID, attendance, instID);
+            if (result === debugEnum.SUCCESS) {
+                return res.status(200).json({ message: 'Success' });
+            } else {
+                return res.status(401).json({ message: result });
+            }
         }
-
-        // Your logic here
     } else {
         return res.status(401).json({ message: 'You do not have the required permissions.' });
     }
@@ -363,6 +392,26 @@ app.post('/edit-exam-scores', async (req, res) => {
 
 // Adding new quiz, assignment, exam
 
+app.post('/add-attendance-date', async (req, res) => { 
+    // let it be add exam fow now, to give access for faculty
+    if (req.session.authenticated === true && req.session.powers.includes(powerType.ADD_EXAM)) {
+        const { courseID, date } = req.body;
+        const instID = req.session.instID;
+        const user = await Central.getUser(req.session.userID, req.session.type, instID);
+        if (!user.user.courses.includes(courseID)) {
+            return res.status(401).json({ message: 'You do not have the required permissions.' });
+        } else {
+            const result = await CourseDB.addAttendanceDate(courseID, date, instID);
+            if (result === debugEnum.SUCCESS) {
+                return res.status(200).json({ message: 'Success' });
+            } else {
+                return res.status(401).json({ message: result });
+            }
+        }
+    } else {
+        return res.status(401).json({ message: 'You do not have the required permissions.' });
+    }
+});
 
 app.post('/add-quiz', async (req, res) => {
     if (req.session.authenticated === true && req.session.powers.includes(powerType.ADD_QUIZ)) {
@@ -423,12 +472,6 @@ app.post('/add-exam', async (req, res) => {
         return res.status(401).json({ message: 'You do not have the required permissions.' });
     }
 });
-
-
-app.post('/add-attendance-date', async (req, res) => {
-    // Your logic here
-});
-
 
 // get for all the stuff
 app.post('/get-all-course-data-student', async (req, res) => {

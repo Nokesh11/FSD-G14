@@ -108,6 +108,41 @@ export class CourseDB {
         return debugEnum.SUCCESS;
     }
 
+    static async addAttendanceDate(courseID, date, instID) {
+        const headerID = COURSE_HEADER_ID;
+        const res = await Central.getUser(COURSE_HEADER_ID, courseID, instID);
+
+        if (res.message !== debugEnum.SUCCESS) {
+            return res.message;
+        }
+
+        // const headerDoc = res.user;
+        const col = res.col;
+
+        // if (headerDoc.attendance.some(quiz => quiz.name === date)) {
+        //     return debugEnum.ATTENDANCE_DATE_ALREADY_EXISTS;
+        // }
+
+        await col.updateOne(
+            { _id: headerID },
+            { $push: { quizzes: { date : date } } }
+        );
+
+        const studentDocs = await col.find().toArray();
+        const updatePromises = studentDocs
+            .filter(doc => doc._id !== headerID)
+            .map(doc =>
+                col.updateOne(
+                    { _id: doc._id },
+                    { $push: { quizzes: { date : date, present : 0 } } }
+                )
+            );
+
+        await Promise.all(updatePromises);
+
+        return debugEnum.SUCCESS;           
+    }
+
     static async addQuiz(courseID, quizID, maxMarks, instID) {
 
         const headerID = COURSE_HEADER_ID;
@@ -157,7 +192,7 @@ export class CourseDB {
         const col = res.col;
 
         if (headerDoc.assignments.some(assignment => assignment.name === assignmentID)) {
-            return debugEnum.QUIZ_ALREADY_EXISTS;
+            return debugEnum.ASSIGNMENT_ALREADY_EXISTS;
         }
 
         await col.updateOne(
@@ -293,8 +328,28 @@ export class CourseDB {
 
 
 
+    static async editAttendance(courseID, date, studentID, present, instID) {
+        const res = await Central.getUser(COURSE_HEADER_ID, courseID, instID);
+        if (res.message !== debugEnum.SUCCESS) {
+            return res.message;
+        }
+        const col = res.col;
+        const headerDoc = res.user;
+        const attendanceIndex = headerDoc.attendance.findIndex(attendance => attendance.date === date);
+        if (attendanceIndex === -1) {
+            return debugEnum.ATTENDANCE_DATE_DOES_NOT_EXIST;
+        }
+        const data = await Central.getUser(studentID, courseID, instID);
+        if (data.message !== debugEnum.SUCCESS) {
+            return data.message;
+        }
+        const student = data.user;
+        let attendance = student.attendance;
+        attendance[attendanceIndex].present = present;
+        await col.updateOne({ _id: studentID }, { $set: { attendance: attendance } });
+        return debugEnum.SUCCESS;
+    }
 
-    
     static async editQuizScore(courseID, quizID, studentID, score, instID) {
         const res = await Central.getUser(COURSE_HEADER_ID, courseID, instID);
         if (res.message !== debugEnum.SUCCESS) {
@@ -401,12 +456,22 @@ export class CourseDB {
         return {message : debugEnum.SUCCESS, exams : headerDoc.exams};
     }
 
+    static async get_All_Attendance_Dates_Given_CourseID(courseID, instID) {
+ 
+        const res = await Central.getUser(COURSE_HEADER_ID, courseID, instID);
+        if (res.message !== debugEnum.SUCCESS) {
+            return res;
+        }
+        const headerDoc = res.user;
+        return {message : debugEnum.SUCCESS, dates : headerDoc.attendance};       
+    }
+
 
 
 
 
     // get quiz score of all the studens of a particular quiz
-    static async get_Quiz_Scores_Of_All_Students_Given_CourseID(courseID, quizID, instID) {
+    static async get_Quiz_Scores_Of_All_Students_Given_QuizID(courseID, quizID, instID) {
 
         const res = await Central.getCol(instID, courseID);
         const col = res.col;
@@ -420,7 +485,7 @@ export class CourseDB {
     }
 
     // get all the assignment scores of a particular assignment
-    static async get_Assignment_Scores_Of_All_Students_Given_CourseID(courseID, assignmentID, instID) {
+    static async get_Assignment_Scores_Of_All_Students_Given_AssignmentID(courseID, assignmentID, instID) {
 
         const res = await Central.getCol(instID, courseID);
         const col = res.col;
@@ -433,7 +498,7 @@ export class CourseDB {
         return assignmentScores;
     }
 
-    static async get_Exam_Scores_Of_All_Students_Given_CourseID(courseID, examID, instID) {
+    static async get_Exam_Scores_Of_All_Students_Given_ExamID(courseID, examID, instID) {
         const res = await Central.getCol(instID, courseID);
         const col = res.col;
         const students = (await col.find().toArray()).filter(student => student._id !== COURSE_HEADER_ID);
@@ -445,10 +510,17 @@ export class CourseDB {
         return examScores;
     }
 
+    static async get_Attendance_Of_All_Students_Given_Date(courseID, date, instID) {
+        const res = await Central.getCol(instID, courseID);
+        const col = res.col;
+        const students = (await col.find().toArray()).filter(student => student._id !== COURSE_HEADER_ID);
 
-
-
-
+        const examScores = students.map(student => {
+            const dateIndex = student.attendance.findIndex(attendance => attendance.name === date);
+            return { studentID: student._id, attendance: student.attendance[dateIndex] };
+        });
+        return examScores;        
+    }
 
     static async get_All_Course_Data_of_One_student(courseID, studentID, instID) {
 
