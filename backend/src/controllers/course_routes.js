@@ -198,7 +198,7 @@ app.post('/get-all-assignment-scores-given-assignment-id', async (req, res) => {
                     return res.status(401).json({ message: 'You do not have the required permissions.' });
                 }
             }
-            const assignmentID = req.body.examID;
+            const assignmentID = req.body.assignmentID;
             const result = await CourseDB.get_Assignment_Scores_Of_All_Students_Given_CourseID(courseID, assignmentID, instID);
             return res.status(200).json({ message: 'Success', scores: result });
         }
