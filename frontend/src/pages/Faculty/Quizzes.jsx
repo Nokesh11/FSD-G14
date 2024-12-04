@@ -112,7 +112,7 @@ const Quizzes = () => {
           courseID: courseID,
           quizID: newQuiz.name,
           maxScore: parseInt(newQuiz.maxMarks),
-        }
+        }, {withCredentials: true}
       );
       if (response.status === 200) {
         setQuizzes([...quizzes, newQuiz]);
