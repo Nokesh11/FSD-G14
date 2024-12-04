@@ -49,7 +49,7 @@ const Assignments = () => {
           { withCredentials: true }
         );
 
-        const assignment = response.data.quizzes || [];
+        const assignment = response.data.assignments || [];
         setAssignments(assignment);
 
         if (assignment.length > 0) {
@@ -68,7 +68,7 @@ const Assignments = () => {
 
           // Fetch scores for all quizzes in parallel
           const assignmentScoresResponses = await Promise.all(
-            assignment.map((quiz) =>
+            assignment.map((assignment) =>
               axios.post(
                 `${process.env.REACT_APP_BASE_URL}/course/get-all-assignment-scores-given-assignment-id`,
                 { assignmentID: assignment.name, courseID: courseID },
@@ -149,6 +149,8 @@ const Assignments = () => {
     }));
   };
 
+  console.log(assignments);
+
   const handleAddAssignment = async () => {
     if (!newAssignment.name || !newAssignment.maxMarks) return;
     try {
@@ -169,6 +171,10 @@ const Assignments = () => {
       console.error("Error adding quiz:", error);
     }
   };
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
 
   return (
     <Paper elevation={3} sx={{ p: 3, m: 2, backgroundColor: "#fff" }}>
@@ -225,11 +231,6 @@ const Assignments = () => {
               >
                 Student ID
               </TableCell>
-              <TableCell
-                sx={{ backgroundColor: "#f5f5f5", fontWeight: "bold" }}
-              >
-                Name
-              </TableCell>
               {assignments.map((assignment, index) => (
                 <TableCell
                   key={index}
@@ -242,18 +243,30 @@ const Assignments = () => {
           </TableHead>
           <TableBody>
             {students.map((student) => (
-              <TableRow key={student.id} hover>
-                <TableCell>{student.id}</TableCell>
-                <TableCell>{student.name}</TableCell>
+              <TableRow key={student} hover>
+                <TableCell>{student}</TableCell>
                 {assignments.map((assignment, index) => (
                   <TableCell key={index}>
                     <TextField
                       type="number"
                       size="small"
-                      value={scores[student.id]?.[assignment.name] || ""}
-                      onChange={(e) =>
-                        updateScore(student.id, assignment.name, e.target.value)
-                      }
+                      value={scores[student]?.[assignment.name] || ""}
+                      onChange={(e) => {
+                        // Update the scores state as the user types
+                        const newScore = e.target.value;
+                        setScores((prevScores) => ({
+                          ...prevScores,
+                          [student]: {
+                            ...prevScores[student],
+                            [assignment.name]: newScore,
+                          },
+                        }));
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          updateScore(student, assignment.name, e.target.value);
+                        }
+                      }}
                       sx={{ width: "100px" }}
                     />
                   </TableCell>

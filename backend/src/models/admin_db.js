@@ -101,7 +101,7 @@ export class AdminDB {
                 col = col.col;
                 var doc = await col.findOne({ _id: userID });
                 if (doc === null){
-                    await col.insertOne({ _id: userID, exams: [] , attendance: [] , quizzes : [], assigments : [] });
+                    await col.insertOne({ _id: userID, exams: [] , attendance: [] , quizzes : [], assignments : [] });
                 }
             }
             return debugEnum.SUCCESS;
