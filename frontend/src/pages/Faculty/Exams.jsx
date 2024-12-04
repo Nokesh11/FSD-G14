@@ -45,7 +45,7 @@ const Exams = () => {
           { withCredentials: true }
         );
 
-        const exam = response.data.quizzes || [];
+        const exam = response.data.exams || [];
         setExams(exam);
         if (exam.length > 0) {
           // Fetch students from the first quiz
@@ -63,7 +63,7 @@ const Exams = () => {
 
           // Fetch scores for all quizzes in parallel
           const examScoresResponses = await Promise.all(
-            exam.map((quiz) =>
+            exam.map((exam) =>
               axios.post(
                 `${process.env.REACT_APP_BASE_URL}/course/get-all-exam-scores-given-exam-id`,
                 { examID: exam.name, courseID: courseID },
@@ -89,8 +89,8 @@ const Exams = () => {
           });
 
           setScores(allScores);
-          setLoading(false);
         }
+        setLoading(false);
       } catch (error) {
         console.error("Error fetching quiz data:", error);
         setLoading(false);
@@ -152,12 +152,12 @@ const Exams = () => {
 
   const exportData = () => {
     return students.map((student) => ({
-      StudentID: student.id,
+      StudentID: student,
       Name: student.name,
       ...exams.reduce(
         (acc, exam) => ({
           ...acc,
-          [`Exam_${exam.name}`]: scores[student.id]?.[exam.name] || "",
+          [`Exam_${exam.name}`]: scores[student]?.[exam.name] || "",
         }),
         {}
       ),
@@ -220,11 +220,6 @@ const Exams = () => {
               >
                 Student ID
               </TableCell>
-              <TableCell
-                sx={{ backgroundColor: "#f5f5f5", fontWeight: "bold" }}
-              >
-                Name
-              </TableCell>
               {exams.map((exam, index) => (
                 <TableCell
                   key={index}
@@ -237,15 +232,14 @@ const Exams = () => {
           </TableHead>
           <TableBody>
             {students.map((student) => (
-              <TableRow key={student.id} hover>
-                <TableCell>{student.id}</TableCell>
-                <TableCell>{student.name}</TableCell>
+              <TableRow key={student} hover>
+                <TableCell>{student}</TableCell>
                 {exams.map((exam, index) => (
                   <TableCell key={index}>
                     <TextField
                       type="number"
                       size="small"
-                      value={scores[student.id]?.[exam.name]}
+                      value={scores[student]?.[exam.name]}
                       onChange={(e) => {
                         // Update the scores state as the user types
                         const newScore = e.target.value;

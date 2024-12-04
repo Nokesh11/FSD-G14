@@ -105,7 +105,7 @@ app.post('/get-all-exam-ids-of-a-course', async (req, res) => {
         const { courseID } = req.body;
         const user = await Central.getUser(req.session.userID, req.session.type, instID);
         if (req.session.type === admin_type || user.user.courses.includes(courseID)) {
-            const result = await CourseDB.get_All_ExamIDS_Given_CourseID(courseID, instID);
+            const result = await CourseDB.get_All_ExamIDs_Given_CourseID(courseID, instID);
             if (result.message === debugEnum.SUCCESS) {
                 return res.status(200).json({ message: 'Success', exams: result.exams });
             } else {
@@ -170,7 +170,7 @@ app.post('/get-all-assignment-scores-given-assignment-id', async (req, res) => {
                     return res.status(401).json({ message: 'You do not have the required permissions.' });
                 }
             }
-            const assignmentID = req.body.examID;
+            const assignmentID = req.body.assignmentID;
             const result = await CourseDB.get_Assignment_Scores_Of_All_Students_Given_CourseID(courseID, assignmentID, instID);
             return res.status(200).json({ message: 'Success', scores: result });
         }
