@@ -3,6 +3,12 @@ import session from 'express-session';
 import { Admin, MongoClient } from 'mongodb';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
+import fs from 'fs'; 
+import morgan from 'morgan';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import {createStream} from 'rotating-file-stream';
 
 
 /*          Router imports                */
@@ -47,6 +53,13 @@ Central.init().then(async () => {
 
 const app = express();
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const logDirectory = path.join(__dirname, 'logs');
+if (!fs.existsSync(logDirectory)) {
+  fs.mkdirSync(logDirectory);
+}
+
 /*              Middleware                */
 app.use(cors({
   origin: "http://localhost:3000",
@@ -64,6 +77,13 @@ app.use(session({
     maxAge: COOKIE_MAX_AGE,
   },
 }));
+app.use(helmet());
+
+const accessLogStream = createStream(`${new Date().toISOString().split('T')[0]}.log`, {
+  interval: '1d',
+  path: logDirectory,
+});
+app.use(morgan('combined', { stream: accessLogStream }));
 
 app.use('/auth', authRouter);
 app.use('/admin', adminRouter);
