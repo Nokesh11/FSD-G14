@@ -85,6 +85,18 @@ const accessLogStream = createStream(`${new Date().toISOString().split('T')[0]}.
 });
 app.use(morgan('combined', { stream: accessLogStream }));
 
+// Error handling middleware
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+
+  const statusCode = err.status || 500;
+  res.status(statusCode).json({
+    success: false,
+    message: err.message || 'Internal Server Error',
+  });
+});
+
+
 app.use('/auth', authRouter);
 app.use('/admin', adminRouter);
 app.use('/course', courseRouter);
