@@ -13,6 +13,8 @@
         "helmet": "^8.0.0",
         "mongodb": "6.14.2",
         "morgan": "^1.10.0",
-        "rotating-file-stream": "^3.2.6"
+        "rotating-file-stream": "^3.2.6",
+        "swagger-jsdoc": "^6.2.8",
+        "swagger-ui-express": "^5.0.1"
     }
 }

@@ -9,6 +9,8 @@ import morgan from 'morgan';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {createStream} from 'rotating-file-stream';
+import swaggerUi from 'swagger-ui-express';
+import swaggerSpec from './swagger.js';
 
 
 /*          Router imports                */
@@ -17,6 +19,7 @@ import { app as adminRouter } from './controllers/admin_routes.js';
 import { app as courseRouter } from './controllers/course_routes.js';
 import { app as ticketRouter } from './controllers/ticket_routes.js';
 import { app as calendarRouter } from './controllers/calendar_routes.js';
+import { app as testRouter } from './controllers/test_routes.js';
 
 import { Central } from './models/central_db.js';
 import { COOKIE_MAX_AGE, PORT, SECRET } from './config.js';
@@ -96,12 +99,15 @@ app.use((err, req, res, next) => {
   });
 });
 
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
 
 app.use('/auth', authRouter);
 app.use('/admin', adminRouter);
 app.use('/course', courseRouter);
 app.use('/calendar', calendarRouter);
 app.use('/ticket', ticketRouter);
+app.use('/test', testRouter);
 
 app.get('/', (req, res) => {
   res.send('Server is up and running');

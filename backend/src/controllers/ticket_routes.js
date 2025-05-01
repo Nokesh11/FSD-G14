@@ -5,6 +5,91 @@ import { TicketDB } from '../models/tickets_db.js';
 
 export const app = express.Router();
 
+/**
+ * @swagger
+ * /ticket/create-ticket:
+ *   post:
+ *     summary: Create a new support ticket
+ *     description: Creates a new support ticket for users, which is sent to an admin. Admins are not allowed to create tickets.
+ *     tags:
+ *       - Tickets
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - title
+ *               - body
+ *               - toID
+ *             properties:
+ *               title:
+ *                 type: string
+ *                 example: "Issue with course registration"
+ *                 description: The title or subject of the ticket.
+ *               body:
+ *                 type: string
+ *                 example: "I'm unable to register for the new course."
+ *                 description: Detailed description of the issue.
+ *               toID:
+ *                 type: string
+ *                 example: "admin123"
+ *                 description: The ID of the admin the ticket is being sent to.
+ *     responses:
+ *       200:
+ *         description: Ticket created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Ticket created successfully"
+ *       401:
+ *         description: Unauthorized or invalid recipient (e.g., if the user is not logged in or authenticated)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Unauthorized"
+ *       403:
+ *         description: Admins cannot create tickets
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Admins cannot create tickets"
+ *       404:
+ *         description: The recipient (toID) does not exist or is not an admin
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "ToID is not an admin or does not exist"
+ *       500:
+ *         description: Internal server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "An unexpected error occurred. Please try again later."
+ */
+
+
 app.post('/create-ticket', async (req, res) => {
     if (req.session.authenticated === true) {
         const instID = req.session.instID;
@@ -36,6 +121,86 @@ app.post('/create-ticket', async (req, res) => {
     return res.status(401).send({ message: "Unauthorized" });
 });
 
+/**
+ * @swagger
+ * /ticket/update-ticket-status:
+ *   post:
+ *     summary: Update the status of a support ticket
+ *     description: Allows a user to update the status of a support ticket they are assigned to. 
+ *                  The user can only update tickets assigned to them and must be authenticated.
+ *     tags:
+ *       - Tickets
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - ticketID
+ *               - status
+ *             properties:
+ *               ticketID:
+ *                 type: string
+ *                 example: "user1234-admin5678"
+ *                 description: The unique ID of the ticket being updated.
+ *               status:
+ *                 type: string
+ *                 example: "Resolved"
+ *                 description: The new status of the ticket. Valid statuses could be "Open", "In Progress", or "Resolved".
+ *     responses:
+ *       200:
+ *         description: Ticket status updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Ticket status updated successfully"
+ *       401:
+ *         description: Unauthorized access (either user is not authenticated or ticket does not exist/assigned to the user)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Ticket does not exist"  # Or "Ticket is not assigned to you" in other cases
+ *       404:
+ *         description: Ticket not found or invalid ticket ID
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Ticket does not exist"
+ *       403:
+ *         description: Forbidden access (user trying to update a ticket not assigned to them)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Ticket is not assigned to you"
+ *       500:
+ *         description: Internal server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "An unexpected error occurred. Please try again later."
+ */
+
 app.post('/update-ticket-status', async(req, res) => {
     if (req.session.authenticated === true)
     {
@@ -55,6 +220,57 @@ app.post('/update-ticket-status', async(req, res) => {
     return res.status(401).send({ message: "Unauthorized" });
 });
 
+
+/**
+ * @swagger
+ * /ticket/get-tickets:
+ *   get:
+ *     summary: Get a user's active and resolved tickets
+ *     description: Retrieves a list of active and resolved tickets for the authenticated user. The user must be logged in.
+ *     tags:
+ *       - Tickets
+ *     responses:
+ *       200:
+ *         description: Successfully retrieved the user's active and resolved tickets
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 active_tickets:
+ *                   type: array
+ *                   items:
+ *                     type: string
+ *                     example: "user1234-admin5678"
+ *                   description: List of active ticket IDs assigned to the user.
+ *                 resolved_tickets:
+ *                   type: array
+ *                   items:
+ *                     type: string
+ *                     example: "user1234-admin5678"
+ *                   description: List of resolved ticket IDs for the user.
+ *       401:
+ *         description: Unauthorized access (user not authenticated)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Unauthorized"
+ *       500:
+ *         description: Internal server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "An unexpected error occurred. Please try again later."
+ */
+
 app.get('/get-tickets', async(req, res) => {
     if (req.session.authenticated === true)
     {
@@ -73,6 +289,64 @@ app.get('/get-tickets', async(req, res) => {
 
 // Insecure, have to verifu if the ticket is assigned to the user who is requesting for it.
 // Have to work on the security of this route.
+
+/**
+ * @swagger
+ * /ticket/get-ticket-details:
+ *   post:
+ *     summary: Get details of a specific ticket
+ *     tags:
+ *       - Tickets
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - ticketID
+ *             properties:
+ *               ticketID:
+ *                 type: string
+ *                 example: "ticket_12345-67890"
+ *     responses:
+ *       200:
+ *         description: Ticket details retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 ticket:
+ *                   type: object
+ *                   description: The details of the requested ticket
+ *                   example:
+ *                     _id: "ticket_12345-67890"
+ *                     title: "Issue with registration"
+ *                     body: "I'm unable to register for the course."
+ *                     status: "Open"
+ *       401:
+ *         description: Ticket does not exist or user is not authorized
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Ticket does not exist"
+ *       403:
+ *         description: Unauthorized access
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Unauthorized"
+ */
+
 app.post('/get-ticket-details', async(req, res) => {
     if (req.session.authenticated === true)
     {
