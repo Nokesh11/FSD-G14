@@ -55,7 +55,7 @@ app.get('/test-student-session', (req, res) => {
 app.get('/test-faculty-session', (req, res) => {
     req.session.authenticated = true;
     req.session.instID = 'IIITS';
-    req.session.userID = '12345';
+    req.session.userID = '1234';
     req.session.type = 'faculty';  
   
     res.send('Session set!');
