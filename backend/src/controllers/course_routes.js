@@ -8,12 +8,13 @@ export const app = Router();
 app.use(express.json());
 
 app.post('/add-course', async (req, res) => {
-    console.log('add-course-session : ', req.session);
+    // console.log('add-course-session : ', req.session);
     if (req.session.authenticated === true && req.session.powers.includes(powerType.ALL_COURSES_ACCESS)) {
         const instID = req.session.instID;
         const { courseName, section, year} = req.body;
-        console.log('add-course-body : ', req.body);
-        const result = await CourseDB.createCourse(courseName, section, year, instID);
+        // console.log('add-course-body : ', req.body);
+        const result = await CourseDB.createCourse(`${courseName}-${year}-${section}`, instID);
+        // console.log("\n\n");
         if (result === debugEnum.SUCCESS) {
             return res.status(200).json({ message: 'Course added successfully.' });
         } else {
