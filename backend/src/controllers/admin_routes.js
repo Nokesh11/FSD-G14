@@ -7,6 +7,56 @@ import { Admin } from 'mongodb';
 export const app = express.Router();
 
 // edit user details including courses, sem etc..
+/**
+ * @swagger
+ * /admin/create-user:
+ *   post:
+ *     summary: Create a new user (admin only)
+ *     tags:
+ *       - Admin
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - userID
+ *               - password
+ *               - type
+ *             properties:
+ *               userID:
+ *                 type: string
+ *                 example: "faculty456"
+ *               password:
+ *                 type: string
+ *                 example: "securePass123"
+ *               type:
+ *                 type: string
+ *                 enum: [student, faculty, admin]
+ *                 example: "faculty"
+ *     responses:
+ *       200:
+ *         description: User created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "User created successfully."
+ *       401:
+ *         description: Unauthorized or invalid request
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "You do not have the required permissions."
+ */
 
 app.post('/create-user', async (req, res) => {
     if (req.session && req.session.powers.includes(powerType.CREATE_USER)) {
@@ -42,6 +92,53 @@ app.post('/create-user', async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /admin/delete-user:
+ *   post:
+ *     summary: Delete a user (admin only)
+ *     tags:
+ *       - Admin
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - userID
+ *               - type
+ *             properties:
+ *               userID:
+ *                 type: string
+ *                 example: "student123"
+ *               type:
+ *                 type: string
+ *                 enum: [student, faculty, admin]
+ *                 example: "student"
+ *     responses:
+ *       200:
+ *         description: User deleted successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "User deleted successfully."
+ *       401:
+ *         description: Unauthorized or invalid request
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "You do not have the required permissions."
+ */
+
 app.post('/delete-user', async (req, res) => {
     if (req.session && req.session.powers.includes(powerType.DELETE_USER)) {
         const instID = req.session.instID;
@@ -56,6 +153,57 @@ app.post('/delete-user', async (req, res) => {
         return res.status(401).json({ message: 'You do not have the required permissions.' });
     }
 });
+
+/**
+ * @swagger
+ * /admin/change-password:
+ *   post:
+ *     summary: Change a user's password (admin only)
+ *     tags:
+ *       - Admin
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - userID
+ *               - password
+ *               - type
+ *             properties:
+ *               userID:
+ *                 type: string
+ *                 example: "faculty456"
+ *               password:
+ *                 type: string
+ *                 example: "newSecurePassword"
+ *               type:
+ *                 type: string
+ *                 enum: [student, faculty, admin]
+ *                 example: "faculty"
+ *     responses:
+ *       200:
+ *         description: Password changed successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Password changed successfully."
+ *       401:
+ *         description: Unauthorized or invalid request
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "You do not have the required permissions."
+ */
 
 app.post('/change-password', async (req, res) => {
     if (req.session && req.session.powers.includes(powerType.CHANGE_PASSWORD)) {
@@ -72,6 +220,57 @@ app.post('/change-password', async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /admin/give-powers:
+ *   post:
+ *     summary: Grant a specific power to a user (admin only)
+ *     tags:
+ *       - Admin
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - userID
+ *               - type
+ *               - power
+ *             properties:
+ *               userID:
+ *                 type: string
+ *                 example: "faculty456"
+ *               type:
+ *                 type: string
+ *                 enum: [student, faculty, admin]
+ *                 example: "faculty"
+ *               power:
+ *                 type: string
+ *                 example: "EDIT_QUIZ_SCORES"
+ *     responses:
+ *       200:
+ *         description: Powers given successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Powers given successfully."
+ *       401:
+ *         description: Unauthorized or invalid request
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "You do not have the required permissions."
+ */
+
 app.post('/give-powers', async (req, res) => {
     if (req.session && req.session.powers.includes(powerType.EDIT_POWERS)) {
         const instID = req.session.instID;
@@ -87,6 +286,58 @@ app.post('/give-powers', async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /admin/remove-powers:
+ *   post:
+ *     summary: Remove a specific power from a user (admin only)
+ *     tags:
+ *       - Admin
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - userID
+ *               - type
+ *               - power
+ *             properties:
+ *               userID:
+ *                 type: string
+ *                 example: "faculty456"
+ *               type:
+ *                 type: string
+ *                 enum: [student, faculty, admin]
+ *                 example: "faculty"
+ *               power:
+ *                 type: string
+ *                 example: "EDIT_QUIZ_SCORES"
+ *     responses:
+ *       200:
+ *         description: Powers removed successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Powers removed successfully."
+ *       401:
+ *         description: Unauthorized or invalid request
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "You do not have the required permissions."
+ */
+
+
 app.post('/remove-powers', async (req, res) => {
     if (req.session && req.session.powers.includes(powerType.EDIT_POWERS)) {
         const instID = req.session.instID;
@@ -101,6 +352,58 @@ app.post('/remove-powers', async (req, res) => {
         return res.status(401).json({ message: 'You do not have the required permissions.' });
     }
 });
+
+/**
+ * @swagger
+ * /admin/get-powers:
+ *   post:
+ *     summary: Retrieve all powers assigned to a specific user (admin only)
+ *     tags:
+ *       - Admin
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - userID
+ *               - type
+ *             properties:
+ *               userID:
+ *                 type: string
+ *                 example: "faculty456"
+ *               type:
+ *                 type: string
+ *                 enum: [student, faculty, admin]
+ *                 example: "faculty"
+ *     responses:
+ *       200:
+ *         description: User powers retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Success"
+ *                 powers:
+ *                   type: array
+ *                   items:
+ *                     type: string
+ *                   example: ["EDIT_QUIZ_SCORES", "VIEW_GRADES"]
+ *       401:
+ *         description: Unauthorized access or invalid user
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "You do not have the required permissions."
+ */
 
 app.post('/get-powers', async (req, res) => {
     console.log("get-powers is called");
@@ -119,6 +422,65 @@ app.post('/get-powers', async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /admin/get-all-users:
+ *   post:
+ *     summary: Retrieve all users of a specific type from the institution (admin only)
+ *     tags:
+ *       - Admin
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - type
+ *             properties:
+ *               type:
+ *                 type: string
+ *                 enum: [student, faculty, admin]
+ *                 example: "faculty"
+ *     responses:
+ *       200:
+ *         description: List of users retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Success"
+ *                 users:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       userID:
+ *                         type: string
+ *                         example: "faculty001"
+ *                       type:
+ *                         type: string
+ *                         example: "faculty"
+ *                       powers:
+ *                         type: array
+ *                         items:
+ *                           type: string
+ *                         example: ["EDIT_EXAM_SCORES", "VIEW_GRADES"]
+ *       401:
+ *         description: Unauthorized access or error retrieving users
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "You do not have the required permissions."
+ */
+
 app.post('/get-all-users', async (req, res) => {
     if (req.session.authenticated === true && req.session.type === admin_type) {
         const instID = req.session.instID;
@@ -135,6 +497,67 @@ app.post('/get-all-users', async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /admin/get-user:
+ *   post:
+ *     summary: Retrieve a specific user's information (admin only)
+ *     tags:
+ *       - Admin
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - userID
+ *               - type
+ *             properties:
+ *               userID:
+ *                 type: string
+ *                 example: "admin001"
+ *               type:
+ *                 type: string
+ *                 enum: [student, faculty, admin]
+ *                 example: "faculty"
+ *     responses:
+ *       200:
+ *         description: User retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Success"
+ *                 user:
+ *                   type: object
+ *                   properties:
+ *                     userID:
+ *                       type: string
+ *                       example: "faculty202"
+ *                     type:
+ *                       type: string
+ *                       example: "faculty"
+ *                     powers:
+ *                       type: array
+ *                       items:
+ *                         type: string
+ *                       example: ["EDIT_EXAM_SCORES", "VIEW_GRADES"]
+ *       401:
+ *         description: Unauthorized access or user not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "You do not have the required permissions."
+ */
+
 app.post('/get-user', async (req, res) => {
     if (req.session.authenticated === true && req.session.type === admin_type) {
         const instID = req.session.instID;
@@ -149,6 +572,68 @@ app.post('/get-user', async (req, res) => {
         return res.status(401).json({ message: 'You do not have the required permissions.' });
     }
 });
+
+/**
+ * @swagger
+ * /admin/get-user:
+ *   post:
+ *     summary: Retrieve detailed information of a specific user (admin only)
+ *     tags:
+ *       - Admin
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - userID
+ *               - type
+ *             properties:
+ *               userID:
+ *                 type: string
+ *                 example: "student789"
+ *               type:
+ *                 type: string
+ *                 enum: [student, faculty, admin]
+ *                 example: "student"
+ *     responses:
+ *       200:
+ *         description: User details retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Success"
+ *                 user:
+ *                   type: object
+ *                   properties:
+ *                     userID:
+ *                       type: string
+ *                       example: "student789"
+ *                     type:
+ *                       type: string
+ *                       example: "student"
+ *                     powers:
+ *                       type: array
+ *                       items:
+ *                         type: string
+ *                       example: ["VIEW_GRADES", "SUBMIT_ASSIGNMENT"]
+ *       401:
+ *         description: Unauthorized access or user not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "You do not have the required permissions."
+ */
+
 
 // Very very very bad code over here (in terms of functionality)
 // this is just replacing the current courses with the new ones
