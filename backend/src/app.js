@@ -20,6 +20,7 @@ import { app as courseRouter } from './controllers/course_routes.js';
 import { app as ticketRouter } from './controllers/ticket_routes.js';
 import { app as calendarRouter } from './controllers/calendar_routes.js';
 import { app as testRouter } from './controllers/test_routes.js';
+import { app as docVaultRouter } from './controllers/doc_vault.js';
 
 import { Central } from './models/central_db.js';
 import { COOKIE_MAX_AGE, PORT, SECRET } from './config.js';
@@ -108,6 +109,7 @@ app.use('/course', courseRouter);
 app.use('/calendar', calendarRouter);
 app.use('/ticket', ticketRouter);
 app.use('/test', testRouter);
+app.use('/doc-vault', docVaultRouter);
 
 app.get('/', (req, res) => {
   res.send('Server is up and running');
