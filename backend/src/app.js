@@ -72,7 +72,7 @@ if (!fs.existsSync(logDirectory)) {
 
 /*              Middleware                */
 app.use(cors({
-  origin: "*",
+  origin: "https://fsd-g14-fnkxdetch-deepakjhawars-projects.vercel.app",
   credentials: true,
 }));
 app.use(express.json());
