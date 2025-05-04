@@ -42,17 +42,10 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
-      - name: Set up Docker Compose
-        run: |
-          sudo apt-get install docker-compose
-
       - name: Build Backend Docker Image with Docker Compose
         run: |
           cd backend
-          docker-compose build backend
-
-      - name: Tag Backend Docker Image
-        run: docker tag backend ${{ secrets.DOCKER_USERNAME }}/fsd-g14-backend-image:latest
+          docker compose build backend
 
       - name: Push Backend Docker Image
         run: docker push ${{ secrets.DOCKER_USERNAME }}/fsd-g14-backend-image:latest
