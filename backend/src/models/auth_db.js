@@ -1,10 +1,9 @@
 import crypto from 'crypto';
 import { powerType, debugEnum } from '../shared.js';
 import { TOKEN_CHAR_SET, TOKEN_LENGTH, SALT, SALTING_ROUNDS } from '../config.js';
-import mongodb from 'mongodb';
+import { ObjectId, Condition } from 'mongodb';
 import { Central } from './central_db.js';
 
-const { ObjectId, Condition } = mongodb;
 export class VerifyRes {
     constructor(message, token = null, powers = null) {
         this.token = token;
