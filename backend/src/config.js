@@ -1,3 +1,5 @@
+import { join } from 'path';
+
 export const PORT = 5000;
 
 export const COOKIE_SESSION_KEYS = ['key1', 'key2'];
@@ -13,5 +15,4 @@ export const SALT = "The salt is salty";
 export const MONGO_URL = 'mongodb+srv://FDFED:FDFED_430430@cluster0.fq19v.mongodb.net/';
 export const SECRET = 'SECRET BLAH BLAH';
 
-export const MASTER_FOLDER_PATH = '~/Documents/Github/FSD-G14/DOC_VAULT/';
-
+export const FILES_MASTER_PATH = join(process.cwd(), "DOC_VAULT");
