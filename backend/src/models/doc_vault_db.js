@@ -7,7 +7,7 @@ import { access, constants } from 'fs/promises';
 
 class Helper {
 
-    static async folderExists(path){
+    static async pathExists(path){
         try {
             await access(path, constants.F_OK); // Check if the path exists
             return true;
@@ -74,7 +74,7 @@ export class DocVaultDB {
 
     static async getStructure(instID, userID) {
         const folderPath = join(FILES_MASTER_PATH, instID, userID);
-        if (await Helper.folderExists(folderPath)) {
+        if (await Helper.pathExists(folderPath)) {
             return {"message" : debugEnum.SUCCESS, "structure" :  await Helper.parseDir("", userID, instID)};
         }
         else {
@@ -83,9 +83,9 @@ export class DocVaultDB {
     }
 
     static async uploadFile(instID, path, file, userID) {
-        if (await Helper.folderExists(path)) { 
+        if (await Helper.pathExists(path)) { 
             filePath = join(FILES_MASTER_PATH, instID, userID, path, file);
-            if (await Helper.fileExists(filePath)) {
+            if (await Helper.pathExists(filePath)) {
                 return {"message" : "File already exists"};
             } else {
                 return {"message" : debugEnum.SUCCESS, "filePath" : filePath};
@@ -96,7 +96,7 @@ export class DocVaultDB {
     }
 
     static async getFile(instID, userID, path) {
-        if (await Helper.folderExists(path)) {
+        if (await Helper.pathExists(path)) {
             path = join(FILES_MASTER_PATH, instID, userID, path);
             return {"message" : debugEnum.SUCCESS, "filePath" : path};
         }
@@ -138,6 +138,6 @@ export class DocVaultDB {
     }
 }
 
-if (await Helper.folderExists(FILES_MASTER_PATH) === false){
+if (await Helper.pathExists(FILES_MASTER_PATH) === false){
     await mkdir(FILES_MASTER_PATH);
 }
