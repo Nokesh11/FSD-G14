@@ -8,8 +8,6 @@ import { unlink } from 'fs';
 
 class Helper {
 
-    static basePath = "some_base_path";
-
     static async folderExists(path){
         try {
             await access(path, constants.F_OK); // Check if the path exists
@@ -63,8 +61,6 @@ class Helper {
 }
 
 export class DocVaultDB {
-
-    MASTER_PATH = join(__dirname, '..', '..', 'doc_vault'); 
 
     static async createFolder(instID, userID, folderName, path) {
         const folderPath = join(FILES_MASTER_PATH, instID, userID, path);
@@ -125,4 +121,8 @@ export class DocVaultDB {
             return {"message" : e};
         }
     }
+}
+
+if (Helper.folderExists(FILES_MASTER_PATH) == false){
+    mkdir(FILES_MASTER_PATH);
 }
