@@ -38,7 +38,7 @@ app.post('/get-structure', async (req, res) => {
 
 
 app.post('/create-folder', async (req, res) => {
-    if (req.session.authenticated === True && req.session.powers.includes(powerType.FILE_EDIT_ACCESS)) {
+    if (req.session.authenticated === true && req.session.powers.includes(powerType.FILE_EDIT_ACCESS)) {
         const instID = req.session.instID;
         const { folderName, userID, path } = req.body;
         const result = await DocVaultDB.createFolder(instID, userID, folderName, path);
@@ -54,7 +54,7 @@ app.post('/create-folder', async (req, res) => {
 
 // ------------ Front end incomplete ---------------
 app.post('/rename', async (req, res) => {
-    if (req.session.authenticated === True && req.session.powers.includes(powerType.FILE_EDIT_ACCESS)) {
+    if (req.session.authenticated === true && req.session.powers.includes(powerType.FILE_EDIT_ACCESS)) {
         const instID = req.session.instID;
         const { path, userID, newName } = req.body;
         const result = await DocVaultDB.rename(instID, path, newName, userID);

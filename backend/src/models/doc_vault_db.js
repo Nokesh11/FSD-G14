@@ -1,6 +1,6 @@
 import { FILES_MASTER_PATH } from '../config.js';
 import { debugEnum } from '../shared.js';
-import { readdir, rename, mkdir } from 'fs/promises';
+import { readdir, rename, mkdir, rm } from 'fs/promises';
 import { join, basename } from 'path';
 import { unlink } from 'fs';
 import { access, constants } from 'fs/promises';
@@ -92,7 +92,7 @@ export class DocVaultDB {
 
     static async rename(instID, path, newName, userID) {
         let realPath = join(FILES_MASTER_PATH, instID, userID, path);
-        let newPath = join(FILES_MASTER_PATH, instID, userID, newFileName);
+        let newPath = join(FILES_MASTER_PATH, instID, userID, newName);
         try {
             await rename(realPath, newPath);
             return {"message" : debugEnum.SUCCESS};
