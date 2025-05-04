@@ -1,7 +1,7 @@
 version: '3.8'
 services:
   backend:
-    image: deepak0704/fsd-g14-backend-image:latest
+    image: ${{ secrets.DOCKER_USERNAME }}/fsd-g14-backend-image:latest
     ports:
       - "8000:8000"
     depends_on:
