@@ -88,6 +88,7 @@ app.post('/get-file', async (req, res) => {
 
 app.post('/get-structure', async (req, res) => {
     if (req.session.authenticated === true) {
+        console.log(req.session);
         const instID = req.session.instID;
         const {userID} = req.body;
         const result = await DocVaultDB.getStructure(instID, userID);
