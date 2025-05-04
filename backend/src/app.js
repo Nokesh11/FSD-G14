@@ -11,7 +11,7 @@ import { fileURLToPath } from 'url';
 import {createStream} from 'rotating-file-stream';
 import swaggerUi from 'swagger-ui-express';
 import swaggerSpec from './swagger.js';
-
+import { createClient } from 'redis';
 
 /*          Router imports                */
 import { app as authRouter } from './controllers/auth_routes.js';
@@ -54,6 +54,12 @@ Central.init().then(async () => {
 
 
 });
+
+// --- Initialize Redis ---
+export const redisClient = createClient();            // defaults to localhost:6379
+redisClient.connect()
+    .then(() => console.log('Redis connected'))
+    .catch(err => console.error('Redis error', err));
 
 const app = express();
 
