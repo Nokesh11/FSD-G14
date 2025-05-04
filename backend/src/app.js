@@ -75,6 +75,7 @@ const allowedOrigins = [
   "https://fsd-g14.vercel.app",
 ];
 
+app.set("trust proxy", true);
 app.use(cors({
   origin: true,
   credentials: true,
@@ -88,7 +89,8 @@ app.use(session({
   saveUninitialized: false,
   resave: false,
   cookie: {
-    secure: false,
+    secure: true,
+    sameSite: 'none',
     maxAge: COOKIE_MAX_AGE,
   },
 }));
