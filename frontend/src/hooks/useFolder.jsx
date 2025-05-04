@@ -77,7 +77,7 @@ const getFolderByPath = (folder, path) => {
   return current;
 };
 
-const useFolder = (folderPath = "", userID) => {
+const useFolder = (folderPath = "", userID, trigger) => {
   const [state, dispatch] = useReducer(reducer, {
     folderPath,
     folder: null,
@@ -102,7 +102,7 @@ const useFolder = (folderPath = "", userID) => {
     };
 
     loadStructure();
-  }, [userID]);
+  }, [userID, trigger]);
 
   useEffect(() => {
     if (!fullStructure) return;

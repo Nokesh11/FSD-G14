@@ -1,37 +1,36 @@
-import React, { useRef } from "react";
-import { Button, Tooltip } from "@mui/material";
+import React, { useRef, useState } from "react";
+import { Button, Tooltip, Snackbar, Alert } from "@mui/material";
 import { FilePlus } from "lucide-react";
 import axios from "axios";
 
-const AddFileButton = ({ userID }) => {
+const AddFileButton = ({ userID, onSuccess }) => {
   const fileInputRef = useRef(null);
+  const [snack, setSnack] = useState({ open: false, message: "", severity: "success" });
 
   const handleButtonClick = () => {
     fileInputRef.current.click();
   };
 
+  const handleSnackClose = () => {
+    setSnack({ ...snack, open: false });
+  };
+
   const handleUpload = async (e) => {
     const file = e.target.files[0];
     if (!file || !userID) return;
-  
+
     const fullUrl = window.location.href;
-    console.log("Full URL:", fullUrl); 
-  
     const urlPath = new URL(fullUrl).pathname;
-    console.log("URL Path:", urlPath); 
-  
     const path = urlPath.includes("/docvault/")
       ? decodeURIComponent(urlPath.split("/docvault/")[1] || "")
-      : "";  
-  
-    console.log("Extracted Path:", path); 
-  
+      : "";
+
     try {
       const formData = new FormData();
       formData.append("targetPath", path);
       formData.append("userID", userID);
       formData.append("file", file);
-      
+
       const response = await axios.post(
         `${process.env.REACT_APP_BASE_URL}/doc-vault/upload-file`,
         formData,
@@ -42,15 +41,16 @@ const AddFileButton = ({ userID }) => {
           withCredentials: true,
         }
       );
-  
+
       if (response.status === 200) {
-        console.log("File uploaded:", response.data);
+        setSnack({ open: true, message: "File uploaded successfully!", severity: "success" });
+        onSuccess(); // Call the onSuccess callback to refresh the folder structure
       }
     } catch (error) {
-      console.error("Error uploading file:", error);
+      const errMsg = error.response?.data?.message || "Failed to upload file.";
+      setSnack({ open: true, message: errMsg, severity: "error" });
     }
   };
-  
 
   return (
     <div>
@@ -65,12 +65,24 @@ const AddFileButton = ({ userID }) => {
           <FilePlus size={25} />
         </Button>
       </Tooltip>
+
       <input
         type="file"
         onChange={handleUpload}
         ref={fileInputRef}
         className="opacity-0 absolute left-[-10000px]"
       />
+
+      <Snackbar
+        open={snack.open}
+        autoHideDuration={4000}
+        onClose={handleSnackClose}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert severity={snack.severity} onClose={handleSnackClose} sx={{ width: '100%' }}>
+          {snack.message}
+        </Alert>
+      </Snackbar>
     </div>
   );
 };

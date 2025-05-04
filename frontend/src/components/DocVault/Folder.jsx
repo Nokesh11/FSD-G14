@@ -7,7 +7,7 @@ import {
 } from "@mui/material";
 import axios from "axios";
 
-const Folder = ({ folder, parentPath, userID }) => {
+const Folder = ({ folder, parentPath, userID, onSuccess }) => {
   const role = localStorage.getItem("type");
   const fullPath = parentPath ? `${parentPath}/${folder.name}` : folder.name;
 
@@ -30,7 +30,7 @@ const Folder = ({ folder, parentPath, userID }) => {
       if (response.status === 200) {
         setOpenDelete(false);
         setSnackbar({ open: true, message: "Folder deleted successfully", severity: "success" });
-        setTimeout(() => window.location.reload(), 1000);
+        onSuccess(); // Callback to refresh the folder list
       } else {
         setSnackbar({ open: true, message: "Failed to delete folder", severity: "error" });
       }
@@ -63,7 +63,7 @@ const Folder = ({ folder, parentPath, userID }) => {
       if (response.status === 200) {
         setOpenRename(false);
         setSnackbar({ open: true, message: "Folder renamed successfully", severity: "success" });
-        setTimeout(() => window.location.reload(), 1000);
+        onSuccess();
       } else {
         setSnackbar({ open: true, message: "Failed to rename folder", severity: "error" });
       }

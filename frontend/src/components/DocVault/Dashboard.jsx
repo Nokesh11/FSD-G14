@@ -18,8 +18,10 @@ const Dashboard = () => {
 
   const [searchUserId, setSearchUserId] = React.useState(currentUserId);
   const [inputUserId, setInputUserId] = React.useState(currentUserId);
+  const [refreshTrigger, setRefreshTrigger] = React.useState(0);
+  const forceRefresh = () => setRefreshTrigger((prev) => prev + 1);
 
-  const { folder, childFolders, childFiles, loading } = useFolder(folderPath, searchUserId);
+  const { folder, childFolders, childFiles, loading } = useFolder(folderPath, searchUserId, refreshTrigger);
 
   if (loading) {
     return (
@@ -74,10 +76,10 @@ const Dashboard = () => {
             {role !== "student" && (
               <div className="flex items-center space-x-4">
                 <AddFileButton
-                  userID={searchUserId}
+                  userID={searchUserId} onSuccess={forceRefresh}
                   className="transition-all duration-300 hover:scale-105 active:scale-95"
                 />
-                <AddFolderButton className="transition-all duration-300 hover:scale-105 active:scale-95" userID={searchUserId}/>
+                <AddFolderButton className="transition-all duration-300 hover:scale-105 active:scale-95" userID={searchUserId} onSuccess={forceRefresh}/>
               </div>
             )}
           </div>
@@ -95,7 +97,7 @@ const Dashboard = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                 {childFolders.map((childFolder) => (
                   <div key={childFolder.path} className="group">
-                    <Folder folder={childFolder} parentPath={folderPath} userID={searchUserId} />
+                    <Folder folder={childFolder} parentPath={folderPath} userID={searchUserId} onSuccess={forceRefresh} />
                   </div>
                 ))}
               </div>
@@ -112,7 +114,7 @@ const Dashboard = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                 {childFiles.map((file) => (
                   <div key={file.filePath} className="group">
-                    <File file={file} parentPath={folderPath} userID={searchUserId} />
+                    <File file={file} parentPath={folderPath} userID={searchUserId} onSuccess={forceRefresh} />
                   </div>
                 ))}
               </div>

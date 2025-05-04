@@ -26,7 +26,7 @@ const style = {
   borderRadius: 2,
 };
 
-const AddFolderButton = ({ userID }) => {
+const AddFolderButton = ({ userID, onSuccess }) => {
   const [open, setOpen] = useState(false);
   const [folderName, setFolderName] = useState("");
   const [snackbarOpen, setSnackbarOpen] = useState(false);
@@ -65,7 +65,7 @@ const AddFolderButton = ({ userID }) => {
         setSnackbarSeverity("success");
         setSnackbarMessage("Folder created successfully!");
         setSnackbarOpen(true);
-        window.location.reload(); // Reload to reflect changes
+        onSuccess(); // Call the onSuccess callback to refresh the folder structure
         closeModal(); 
       }
     } catch (e) {
