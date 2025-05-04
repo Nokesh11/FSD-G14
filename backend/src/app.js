@@ -124,3 +124,5 @@ app.get('/', (req, res) => {
 app.listen(PORT || 3000, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
 });
+
+// Test commit comment to auto re-deoply the server on a commit 

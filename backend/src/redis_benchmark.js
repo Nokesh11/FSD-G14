@@ -1,10 +1,11 @@
 // benchmark.js
 import autocannon from 'autocannon';
+import { PORT } from './config.js';
 
 async function runBench(label) {
   console.log(`\n=== ${label} ===`);
   const result = await autocannon({
-    url: 'http://localhost:5000/get-ticket-details',
+    url: `http://localhost:${PORT}/get-ticket-details`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ticketID: '12345' }),
