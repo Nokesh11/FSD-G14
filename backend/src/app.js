@@ -125,4 +125,4 @@ app.listen(PORT || 3000, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
 });
 
-// Test comment to start github actions to build and upload backend to docker hub 
+// Test commit comment to auto re-deoply the server on a commit 
