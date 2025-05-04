@@ -7,8 +7,11 @@ import {
   TextField,
   Stack,
   Tooltip,
+  Snackbar,
+  Alert,
 } from "@mui/material";
 import { FolderPlus } from "lucide-react";
+import axios from "axios";
 
 const style = {
   position: "absolute",
@@ -23,9 +26,12 @@ const style = {
   borderRadius: 2,
 };
 
-const AddFolderButton = () => {
+const AddFolderButton = ({ userID }) => {
   const [open, setOpen] = useState(false);
   const [folderName, setFolderName] = useState("");
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [snackbarMessage, setSnackbarMessage] = useState("");
+  const [snackbarSeverity, setSnackbarSeverity] = useState("success"); // success | error
 
   const openModal = () => {
     setOpen(true);
@@ -36,10 +42,44 @@ const AddFolderButton = () => {
     setFolderName(""); // Reset the form on close
   };
 
-  const handleFormSubmit = (e) => {
+  const handleFormSubmit = async (e) => {
     e.preventDefault();
-    console.log("New folder created:", folderName); // Replace this with your folder creation logic
-    closeModal();
+    const fullUrl = window.location.href; // Get the full URL
+    const urlPath = new URL(fullUrl).pathname; // Extract the pathname from the URL
+    const path = urlPath.split("/docvault/")[1] || ""; // Extract the path after "/docvault/"
+
+    const data = {
+      folderName,
+      userID,
+      path,
+    };
+
+    try {
+      const response = await axios.post(
+        `${process.env.REACT_APP_BASE_URL}/doc-vault/create-folder`,
+        data,
+        { withCredentials: true }
+      );
+      // Handle success
+      if (response.status === 200) {
+        setSnackbarSeverity("success");
+        setSnackbarMessage("Folder created successfully!");
+        setSnackbarOpen(true);
+        window.location.reload(); // Reload to reflect changes
+        closeModal(); 
+      }
+    } catch (e) {
+      // Handle error
+      console.error("Error creating folder:", e);
+      setSnackbarSeverity("error");
+      setSnackbarMessage("Failed to create folder.");
+      setSnackbarOpen(true);
+      closeModal(); 
+    }
+  };
+
+  const handleSnackbarClose = () => {
+    setSnackbarOpen(false);
   };
 
   return (
@@ -91,6 +131,21 @@ const AddFolderButton = () => {
           </form>
         </Box>
       </Modal>
+
+      {/* Snackbar for Notifications */}
+      <Snackbar
+        open={snackbarOpen}
+        autoHideDuration={6000}
+        onClose={handleSnackbarClose}
+      >
+        <Alert
+          onClose={handleSnackbarClose}
+          severity={snackbarSeverity}
+          sx={{ width: "100%" }}
+        >
+          {snackbarMessage}
+        </Alert>
+      </Snackbar>
     </>
   );
 };

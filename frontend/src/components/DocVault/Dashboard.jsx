@@ -11,9 +11,15 @@ import { FolderIcon, FileIcon, PlusIcon } from "lucide-react";
 const Dashboard = () => {
   const fullUrl = window.location.href;
   const urlPath = new URL(fullUrl).pathname;
-  const folderPath = urlPath.split("/docvault/")[1] || "";
-  const { folder, childFolders, childFiles, loading } = useFolder(folderPath);
+  const folderPath = decodeURIComponent(urlPath.split("/docvault/")[1] || "");
+
   const role = localStorage.getItem("type");
+  const currentUserId = localStorage.getItem("userID");
+
+  const [searchUserId, setSearchUserId] = React.useState(currentUserId);
+  const [inputUserId, setInputUserId] = React.useState(currentUserId);
+
+  const { folder, childFolders, childFiles, loading } = useFolder(folderPath, searchUserId);
 
   if (loading) {
     return (
@@ -35,15 +41,45 @@ const Dashboard = () => {
         {/* Folder Navigation and Actions */}
         <div className="bg-white rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 p-5 mb-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <FolderBreadCrumbs currentFolder={folder} path={folderPath} />
-            {role !== "student" && (<div className="flex items-center space-x-4">
-              <AddFileButton
-                currentFolder={folder}
-                className="transition-all duration-300 hover:scale-105 active:scale-95"
-              />
-              <AddFolderButton className="transition-all duration-300 hover:scale-105 active:scale-95" />
-            </div>)}
-            
+            <div className="flex flex-col w-full">
+              {/* Admin Search Input */}
+              {role === "admin" && (
+                <div className="mb-2 flex justify-left items-center">
+                  <label className="block text-gray-700 font-medium mb-2">
+                    Search by User ID:
+                  </label>
+                  <div className="flex space-x-2 w-full  ml-4 sm:w-1/2 lg:w-1/3">
+                    <input
+                      type="text"
+                      value={inputUserId}
+                      onChange={(e) => setInputUserId(e.target.value)}
+                      placeholder="Enter user ID"
+                      className="border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    />
+                    <button
+                      onClick={() => setSearchUserId(inputUserId)}
+                      className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-all"
+                    >
+                      Search
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Breadcrumbs */}
+              <FolderBreadCrumbs currentFolder={folder} path={folderPath} />
+            </div>
+
+            {/* Action Buttons */}
+            {role !== "student" && (
+              <div className="flex items-center space-x-4">
+                <AddFileButton
+                  currentFolder={folder}
+                  className="transition-all duration-300 hover:scale-105 active:scale-95"
+                />
+                <AddFolderButton className="transition-all duration-300 hover:scale-105 active:scale-95" userID={searchUserId}/>
+              </div>
+            )}
           </div>
         </div>
 
@@ -59,7 +95,7 @@ const Dashboard = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                 {childFolders.map((childFolder) => (
                   <div key={childFolder.path} className="group">
-                    <Folder folder={childFolder} parentPath={folderPath} />
+                    <Folder folder={childFolder} parentPath={folderPath} userID={searchUserId} />
                   </div>
                 ))}
               </div>
@@ -87,10 +123,7 @@ const Dashboard = () => {
           {!childFolders?.length && !childFiles?.length && (
             <div className="text-center py-12">
               <div className="bg-white rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 p-10 max-w-md mx-auto">
-                <div
-                  className="mb-6 flex justify-center items-center 
-                  w-24 h-24 mx-auto bg-blue-50 rounded-full"
-                >
+                <div className="mb-6 flex justify-center items-center w-24 h-24 mx-auto bg-blue-50 rounded-full">
                   <PlusIcon className="w-12 h-12 text-blue-500" />
                 </div>
                 <h3 className="text-xl font-semibold text-gray-900 mb-3">
