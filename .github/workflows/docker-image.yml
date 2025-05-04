@@ -48,7 +48,6 @@ jobs:
       - name: Push Backend Docker Image
         run: docker push ${{ secrets.DOCKER_USERNAME }}/fsd-g14-backend-image:latest
 
-
   build-frontend:
     name: Build & Push Frontend Image
     needs: detect-changes

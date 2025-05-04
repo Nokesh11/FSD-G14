@@ -1,7 +1,6 @@
 version: '3.8'
 services:
   backend:
-    build: .
     image: deepak0704/fsd-g14-backend-image:latest
     ports:
       - "8000:8000"
