@@ -74,7 +74,7 @@ const Dashboard = () => {
             {role !== "student" && (
               <div className="flex items-center space-x-4">
                 <AddFileButton
-                  currentFolder={folder}
+                  userID={searchUserId}
                   className="transition-all duration-300 hover:scale-105 active:scale-95"
                 />
                 <AddFolderButton className="transition-all duration-300 hover:scale-105 active:scale-95" userID={searchUserId}/>
@@ -112,7 +112,7 @@ const Dashboard = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                 {childFiles.map((file) => (
                   <div key={file.filePath} className="group">
-                    <File file={file} />
+                    <File file={file} parentPath={folderPath} userID={searchUserId} />
                   </div>
                 ))}
               </div>

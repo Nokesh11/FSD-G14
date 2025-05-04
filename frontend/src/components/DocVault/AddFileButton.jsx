@@ -3,7 +3,7 @@ import { Button, Tooltip } from "@mui/material";
 import { FilePlus } from "lucide-react";
 import axios from "axios";
 
-const AddFileButton = ({ currentFolder }) => {
+const AddFileButton = ({ userID }) => {
   const fileInputRef = useRef(null);
 
   const handleButtonClick = () => {
@@ -12,32 +12,45 @@ const AddFileButton = ({ currentFolder }) => {
 
   const handleUpload = async (e) => {
     const file = e.target.files[0];
-    console.log(file);
-
-    // Check if there's a valid file and current folder
-    if (currentFolder == null || file == null) return;
-
+    if (!file || !userID) return;
+  
+    const fullUrl = window.location.href;
+    console.log("Full URL:", fullUrl); 
+  
+    const urlPath = new URL(fullUrl).pathname;
+    console.log("URL Path:", urlPath); 
+  
+    const path = urlPath.includes("/docvault/")
+      ? decodeURIComponent(urlPath.split("/docvault/")[1] || "")
+      : "";  
+  
+    console.log("Extracted Path:", path); 
+  
     try {
-      // Prepare the form data
       const formData = new FormData();
+      formData.append("targetPath", path);
+      formData.append("userID", userID);
       formData.append("file", file);
-      formData.append("folder", currentFolder);
-      console.log(file);
-
-      // Send file to the server
-    //   const response = await axios.post("/api/upload", formData, {
-    //     headers: {
-    //       "Content-Type": "multipart/form-data",
-    //     },
-    //   });
-
-    //   console.log("File uploaded successfully:", response.data);
-      // Optionally, handle the success (e.g., update UI, show message)
+      
+      const response = await axios.post(
+        `${process.env.REACT_APP_BASE_URL}/doc-vault/upload-file`,
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+          withCredentials: true,
+        }
+      );
+  
+      if (response.status === 200) {
+        console.log("File uploaded:", response.data);
+      }
     } catch (error) {
       console.error("Error uploading file:", error);
-      // Optionally, handle the error (e.g., show an error message)
     }
   };
+  
 
   return (
     <div>
@@ -47,7 +60,7 @@ const AddFileButton = ({ currentFolder }) => {
           color="success"
           size="small"
           sx={{ marginRight: 2 }}
-          onClick={handleButtonClick} 
+          onClick={handleButtonClick}
         >
           <FilePlus size={25} />
         </Button>
@@ -55,7 +68,7 @@ const AddFileButton = ({ currentFolder }) => {
       <input
         type="file"
         onChange={handleUpload}
-        ref={fileInputRef} 
+        ref={fileInputRef}
         className="opacity-0 absolute left-[-10000px]"
       />
     </div>

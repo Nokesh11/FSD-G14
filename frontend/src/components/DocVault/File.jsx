@@ -1,7 +1,7 @@
 import React from "react";
 import { File as FileIcon, Download } from "lucide-react";
 
-const File = ({ file }) => {
+const File = ({ file, parentPath, userID }) => {
   // Function to truncate filename
   const truncateFileName = (name, maxLength = 20) => {
     if (name.length <= maxLength) return name;

@@ -5,7 +5,7 @@ import { join, basename } from 'path';
 import { unlink } from 'fs';
 import { access, constants } from 'fs/promises';
 
-class Helper {
+export class Helper {
 
     static async pathExists(path){
         try {
@@ -83,8 +83,9 @@ export class DocVaultDB {
     }
 
     static async uploadFile(instID, path, file, userID) {
+        path = join(FILES_MASTER_PATH, instID, userID, path);
         if (await Helper.pathExists(path)) { 
-            filePath = join(FILES_MASTER_PATH, instID, userID, path, file);
+            let filePath = join(path, file);
             if (await Helper.pathExists(filePath)) {
                 return {"message" : "File already exists"};
             } else {
