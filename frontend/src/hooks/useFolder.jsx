@@ -1,3 +1,4 @@
+import axios from "axios";
 import { useReducer, useEffect } from "react";
 
 const ACTIONS = {
@@ -54,6 +55,10 @@ const reducer = (state, { type, payload }) => {
       return state;
   }
 };
+
+const fetchFolderData = async(userID) => {
+  const response = await axios.post()
+}
 
 // Mock Nested Folder Data
 const mockData = [
