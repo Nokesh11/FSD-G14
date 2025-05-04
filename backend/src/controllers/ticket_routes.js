@@ -2,16 +2,9 @@ import express from 'express';
 import { admin_type, debugEnum, powerType } from '../shared.js';
 import { Central } from '../models/central_db.js';
 import { TicketDB } from '../models/tickets_db.js';
-import {redisClient} from "../app.js"
 
 export const app = express.Router();
 
-// Cache TTL (in seconds)
-const TICKET_TTL = 60 * 5;  // 5 minutes
-
-// Helper to build cache key
-const ticketKey = (instID, ticketID) => `ticket:${instID}:${ticketID}`;
-const ticketsListKey = (instID, userID) => `tickets:list:${instID}:${userID}`;
 /**
  * @swagger
  * /ticket/create-ticket:
@@ -112,19 +105,13 @@ app.post('/create-ticket', async (req, res) => {
 
             const ticket_col = result.instDB.ticket_col;
             const ticketID = TicketDB.genTicketID(userID, toID);
-            await ticket_col.insertOne({ _id: ticketID, body: body, title: title, status: 'Open' });
+            await ticket_col.insertOne({ _id: ticketID, body: body, title: title, status : 'Open' });
 
             let col = (await Central.getCol(instID, type)).col;
             await col.updateOne({ _id: userID }, { $push: { active_tickets: ticketID } });
 
             col = (await Central.getCol(instID, admin_type)).col;
             await col.updateOne({ _id: toID }, { $push: { active_tickets: ticketID } });
-
-            // Invalidate cache for this ticket (probably none yet)
-            await redisClient.del(ticketKey(instID, ticketID));
-
-            // If you cache a listing like ticket:list:{instID}, invalidate that too:
-            await redisClient.del(`ticket:list:${instID}`);
 
             return res.status(200).send({ message: "Ticket created successfully" });
         } else {
@@ -214,20 +201,20 @@ app.post('/create-ticket', async (req, res) => {
  *                   example: "An unexpected error occurred. Please try again later."
  */
 
-app.post('/update-ticket-status', async (req, res) => {
-    if (req.session.authenticated === true) {
-        const { ticketID, status } = req.body;
+app.post('/update-ticket-status', async(req, res) => {
+    if (req.session.authenticated === true)
+    {
+        const {ticketID, status} = req.body;
         const instID = req.session.instID;
         const ticket = await TicketDB.getTicket(ticketID, instID);
         if (ticket == null) {
             return res.status(401).send({ message: "Ticket does not exist" });
         }
-        else if (req.session.userID !== ticketID.split('_')[1].split('-')[0]) {
+        else if (req.session.userID !== ticketID.split('_')[1].split('-')[0])
+        {
             return res.status(401).send({ message: "Ticket is not assigned to you" });
         }
         await TicketDB.changeTicketStatus(ticketID, status, instID);
-        await redisClient.del(ticketKey(instID, ticketID));
-
         return res.status(200).send({ message: "Ticket status updated successfully" });
     }
     return res.status(401).send({ message: "Unauthorized" });
@@ -284,8 +271,9 @@ app.post('/update-ticket-status', async (req, res) => {
  *                   example: "An unexpected error occurred. Please try again later."
  */
 
-app.get('/get-tickets', async (req, res) => {
-    if (req.session.authenticated === true) {
+app.get('/get-tickets', async(req, res) => {
+    if (req.session.authenticated === true)
+    {
         console.log("get-tickets is called");
         const instID = req.session.instID;
         const userID = req.session.userID;
@@ -359,23 +347,15 @@ app.get('/get-tickets', async (req, res) => {
  *                   example: "Unauthorized"
  */
 
-app.post('/get-ticket-details', async (req, res) => {
-    if (req.session.authenticated === true) {
+app.post('/get-ticket-details', async(req, res) => {
+    if (req.session.authenticated === true)
+    {
         const ticketID = req.body.ticketID;
         const instID = req.session.instID;
-        const key = ticketKey(instID, ticketID);
-        const cached = await redisClient.get(key);
-
-        if (cached) {
-            // cache is a JSON string
-            return res.status(200).json({ ticket: JSON.parse(cached), cached: true });
-        }
-
         const ticket = await TicketDB.getTicket(ticketID, instID);
         if (ticket == null) {
             return res.status(401).send({ message: "Ticket does not exist" });
         }
-        await redisClient.setEx(key, TICKET_TTL, JSON.stringify(ticket));
-        return res.status(200).json({ ticket, cached: false });
+        return res.status(200).send({ ticket: ticket });
     }
 });
