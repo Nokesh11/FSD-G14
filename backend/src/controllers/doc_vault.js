@@ -17,7 +17,7 @@ app.post('/get-file', async (req, res) => {
 });
 
 app.post('/get-structure', async (req, res) => {
-    if (req.session && req.session.powers.includes(powerType.FILE_EDIT_ACCESS)) {
+    if (req.session.authenticated === True) {
         const instID = req.session.instID;
         const {userID} = req.body;
         const result = await DocVaultDB.getStructure(instID, userID);
