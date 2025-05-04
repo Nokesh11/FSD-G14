@@ -1,5 +1,5 @@
 import { admin_type, debugEnum, powerType } from '../shared.js';
-import { DocVaultDB } from '.././models/doc_vault_db.js';
+import { DocVaultDB } from '../models/doc_vault_db.js';
 import express from 'express';
 
 // Should have applied middleware to check if the user 
@@ -25,6 +25,7 @@ app.post('/get-structure', async (req, res) => {
         const instID = req.session.instID;
         const {userID} = req.body;
         const result = await DocVaultDB.getStructure(instID, userID);
+        console.log("RESULT", result);
         if (result.message === debugEnum.SUCCESS) {
             return res.status(200).json({ message: 'Success', structure: result.structure });
         } else {

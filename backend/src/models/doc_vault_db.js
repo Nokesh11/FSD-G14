@@ -1,9 +1,9 @@
-import { mkdir } from 'fs/promises';
 import { FILES_MASTER_PATH } from '../config.js';
 import { debugEnum } from '../shared.js';
-import { readdir, rename } from 'fs/promises';
+import { readdir, rename, mkdir } from 'fs/promises';
 import { join, basename } from 'path';
 import { unlink } from 'fs';
+import { access, constants } from 'fs/promises';
 
 class Helper {
 
@@ -20,7 +20,7 @@ class Helper {
         
         const realPath = join(FILES_MASTER_PATH, instID, userID, path);
         const entries = await readdir(realPath, { withFileTypes: true });
-        const name = path == "" ? "Root" : basename(path);
+        const name = !path ? "Root" : basename(path);
         
         const folderData = {
             name: name,
@@ -36,7 +36,7 @@ class Helper {
 
             if (entry.isDirectory()) {
               
-                const folderStructure = await Helper.parseDir(relativePath, userID);
+                const folderStructure = await Helper.parseDir(relativePath, userID, instID);
               
                 folderData.childFolders.push({
                     name: entry.name,
@@ -63,8 +63,9 @@ export class DocVaultDB {
 
     static async createFolder(instID, userID, folderName, path) {
         const folderPath = join(FILES_MASTER_PATH, instID, userID, path);
+
         try {
-            await mkdir(join(folderPath, folderName));
+            await mkdir(join(folderPath, folderName), { recursive: true });
             return {"message" : debugEnum.SUCCESS};
         } catch (e) {
             return {"message" : e};
@@ -77,7 +78,7 @@ export class DocVaultDB {
             return {"message" : debugEnum.SUCCESS, "structure" :  await Helper.parseDir("", userID, instID)};
         }
         else {
-            return {"message" : debugEnum.PATH_DOES_NOT_EXIST};
+            return {"message" : debugEnum.SUCCESS, "structure" : {}};
         }
     }
 
@@ -122,6 +123,6 @@ export class DocVaultDB {
     }
 }
 
-if (Helper.folderExists(FILES_MASTER_PATH) == false){
-    mkdir(FILES_MASTER_PATH);
+if (await Helper.folderExists(FILES_MASTER_PATH) === false){
+    await mkdir(FILES_MASTER_PATH);
 }

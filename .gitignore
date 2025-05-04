@@ -1,3 +1,4 @@
 backend/node_modules
 backend/test/test.ts
-.log
+*.log
+backend/DOC_VAULT/*

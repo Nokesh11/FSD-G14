@@ -148,7 +148,6 @@ app.post('/verify-creds', async (req, res) => {
  */
 
 app.post('/verify-token', async (req, res) => {
-    console.log("BEFORE : " , req.session);
     const { userID, token, type, instID } = req.body;
     const result = await AuthDB.verifyToken(userID, token, type, instID);
     if (result.message === debugEnum.SUCCESS) {

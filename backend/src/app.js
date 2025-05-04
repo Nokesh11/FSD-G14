@@ -20,7 +20,7 @@ import { app as courseRouter } from './controllers/course_routes.js';
 import { app as ticketRouter } from './controllers/ticket_routes.js';
 import { app as calendarRouter } from './controllers/calendar_routes.js';
 import { app as testRouter } from './controllers/test_routes.js';
-import { app as docVaultRouter } from './controllers/doc_vault.js';
+import { app as docVaultRouter } from './controllers/doc_vault_routes.js';
 
 import { Central } from './models/central_db.js';
 import { COOKIE_MAX_AGE, PORT, SECRET } from './config.js';
