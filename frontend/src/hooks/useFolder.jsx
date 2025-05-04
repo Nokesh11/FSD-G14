@@ -1,5 +1,5 @@
 import axios from "axios";
-import { useReducer, useEffect } from "react";
+import { useReducer, useEffect, useState } from "react";
 
 const ACTIONS = {
   SELECT_FOLDER: "select-folder",
@@ -56,118 +56,135 @@ const reducer = (state, { type, payload }) => {
   }
 };
 
-const fetchFolderData = async(userID) => {
-  const response = await axios.post()
-}
+const fetchFolderData = async (userID) => {
+  try {
+    const response = await axios.post(
+      `${process.env.REACT_APP_BASE_URL}/doc-vault/get-structure`,
+      { userID },
+      { withCredentials: true }
+    );
 
-// Mock Nested Folder Data
-const mockData = [
-    {
-      name: "Documents",
-      path: "Documents",
-      userId: "abcd",
-      childFolders: [
-        {
-          name: "Work",
-          path: "Documents/Work",
-          userId: "abcd",
-          childFolders: [
-            {
-              name: "Projects",
-              path: "Documents/Work/Projects",
-              userId: "abcd",
-              childFolders: [],
-              childFiles: [
-                {
-                  fileName: "project_plan.docx",
-                  filePath: "Documents/Work/Projects/project_plan.docx",
-                  fileUrl: "https://example-files.s3.amazonaws.com/Documents/Work/Projects/project_plan.docx",
-                },
-                {
-                  fileName: "requirements.xlsx",
-                  filePath: "Documents/Work/Projects/requirements.xlsx",
-                  fileUrl: "https://example-files.s3.amazonaws.com/Documents/Work/Projects/requirements.xlsx",
-                },
-              ],
-            },
-            {
-              name: "Reports",
-              path: "Documents/Work/Reports",
-              userId: "abcd",
-              childFolders: [],
-              childFiles: [
-                {
-                  fileName: "financial_report.pdf",
-                  filePath: "Documents/Work/Reports/financial_report.pdf",
-                  fileUrl: "https://example-files.s3.amazonaws.com/Documents/Work/Reports/financial_report.pdf",
-                },
-                {
-                  fileName: "summary.docx",
-                  filePath: "Documents/Work/Reports/summary.docx",
-                  fileUrl: "https://example-files.s3.amazonaws.com/Documents/Work/Reports/summary.docx",
-                },
-              ],
-            },
-          ],
-          childFiles: [
-            {
-              fileName: "work_overview.txt",
-              filePath: "Documents/Work/work_overview.txt",
-              fileUrl: "https://example-files.s3.amazonaws.com/Documents/Work/work_overview.txt",
-            },
-          ],
-        },
-        {
-          name: "Personal",
-          path: "Documents/Personal",
-          userId: "abcd",
-          childFolders: [],
-          childFiles: [
-            {
-              fileName: "resume.pdf",
-              filePath: "Documents/Personal/resume.pdf",
-              fileUrl: "https://example-files.s3.amazonaws.com/Documents/Personal/resume.pdf",
-            },
-            {
-              fileName: "cover_letter.docx",
-              filePath: "Documents/Personal/cover_letter.docx",
-              fileUrl: "https://example-files.s3.amazonaws.com/Documents/Personal/cover_letter.docx",
-            },
-          ],
-        },
-      ],
-      childFiles: [
-        {
-          fileName: "readme.txt",
-          filePath: "Documents/readme.txt",
-          fileUrl: "https://example-files.s3.amazonaws.com/Documents/readme.txt",
-        },
-        {
-          fileName: "project_ideas.pdf",
-          filePath: "Documents/project_ideas.pdf",
-          fileUrl: "https://example-files.s3.amazonaws.com/Documents/project_ideas.pdf",
-        },
-      ],
-    },
-    {
-      name: "Pictures",
-      path: "Pictures",
-      userId: "abcd",
-      childFolders: [],
-      childFiles: [
-        {
-          fileName: "vacation_photo.jpg",
-          filePath: "Pictures/vacation_photo.jpg",
-          fileUrl: "https://example-files.s3.amazonaws.com/Pictures/vacation_photo.jpg",
-        },
-        {
-          fileName: "family_portrait.png",
-          filePath: "Pictures/family_portrait.png",
-          fileUrl: "https://example-files.s3.amazonaws.com/Pictures/family_portrait.png",
-        },
-      ],
-    },
-  ];
+    if (response.status === 200) {
+      return response.data.structure;
+    } else {
+      console.warn("Non-200 response:", response.data.message);
+      return null;
+    }
+  } catch (error) {
+    console.error("Error fetching folder structure:", error);
+    return null;
+  }
+};
+
+
+// // Mock Nested Folder Data
+// const mockData = [
+//     {
+//       name: "Documents",
+//       path: "Documents",
+//       userId: "abcd",
+//       childFolders: [
+//         {
+//           name: "Work",
+//           path: "Documents/Work",
+//           userId: "abcd",
+//           childFolders: [
+//             {
+//               name: "Projects",
+//               path: "Documents/Work/Projects",
+//               userId: "abcd",
+//               childFolders: [],
+//               childFiles: [
+//                 {
+//                   fileName: "project_plan.docx",
+//                   filePath: "Documents/Work/Projects/project_plan.docx",
+//                   fileUrl: "https://example-files.s3.amazonaws.com/Documents/Work/Projects/project_plan.docx",
+//                 },
+//                 {
+//                   fileName: "requirements.xlsx",
+//                   filePath: "Documents/Work/Projects/requirements.xlsx",
+//                   fileUrl: "https://example-files.s3.amazonaws.com/Documents/Work/Projects/requirements.xlsx",
+//                 },
+//               ],
+//             },
+//             {
+//               name: "Reports",
+//               path: "Documents/Work/Reports",
+//               userId: "abcd",
+//               childFolders: [],
+//               childFiles: [
+//                 {
+//                   fileName: "financial_report.pdf",
+//                   filePath: "Documents/Work/Reports/financial_report.pdf",
+//                   fileUrl: "https://example-files.s3.amazonaws.com/Documents/Work/Reports/financial_report.pdf",
+//                 },
+//                 {
+//                   fileName: "summary.docx",
+//                   filePath: "Documents/Work/Reports/summary.docx",
+//                   fileUrl: "https://example-files.s3.amazonaws.com/Documents/Work/Reports/summary.docx",
+//                 },
+//               ],
+//             },
+//           ],
+//           childFiles: [
+//             {
+//               fileName: "work_overview.txt",
+//               filePath: "Documents/Work/work_overview.txt",
+//               fileUrl: "https://example-files.s3.amazonaws.com/Documents/Work/work_overview.txt",
+//             },
+//           ],
+//         },
+//         {
+//           name: "Personal",
+//           path: "Documents/Personal",
+//           userId: "abcd",
+//           childFolders: [],
+//           childFiles: [
+//             {
+//               fileName: "resume.pdf",
+//               filePath: "Documents/Personal/resume.pdf",
+//               fileUrl: "https://example-files.s3.amazonaws.com/Documents/Personal/resume.pdf",
+//             },
+//             {
+//               fileName: "cover_letter.docx",
+//               filePath: "Documents/Personal/cover_letter.docx",
+//               fileUrl: "https://example-files.s3.amazonaws.com/Documents/Personal/cover_letter.docx",
+//             },
+//           ],
+//         },
+//       ],
+//       childFiles: [
+//         {
+//           fileName: "readme.txt",
+//           filePath: "Documents/readme.txt",
+//           fileUrl: "https://example-files.s3.amazonaws.com/Documents/readme.txt",
+//         },
+//         {
+//           fileName: "project_ideas.pdf",
+//           filePath: "Documents/project_ideas.pdf",
+//           fileUrl: "https://example-files.s3.amazonaws.com/Documents/project_ideas.pdf",
+//         },
+//       ],
+//     },
+//     {
+//       name: "Pictures",
+//       path: "Pictures",
+//       userId: "abcd",
+//       childFolders: [],
+//       childFiles: [
+//         {
+//           fileName: "vacation_photo.jpg",
+//           filePath: "Pictures/vacation_photo.jpg",
+//           fileUrl: "https://example-files.s3.amazonaws.com/Pictures/vacation_photo.jpg",
+//         },
+//         {
+//           fileName: "family_portrait.png",
+//           filePath: "Pictures/family_portrait.png",
+//           fileUrl: "https://example-files.s3.amazonaws.com/Pictures/family_portrait.png",
+//         },
+//       ],
+//     },
+//   ];
   
 
 const useFolder = (folderPath = "") => {
@@ -178,6 +195,25 @@ const useFolder = (folderPath = "") => {
     childFiles: [],
     loading: true, // Start with loading set to true
   });
+
+  const [fullStructure, setFullStructure] = useState([]); 
+  const userID = localStorage.getItem("userID");
+
+  useEffect(() => {
+    const loadStructure = async () => {
+      if (!userID) return;
+      dispatch({ type: ACTIONS.SET_LOADING, payload: { loading: true } });
+
+      const structure = await fetchFolderData(userID);
+      if (structure) {
+        setFullStructure(structure);
+      }
+
+      dispatch({ type: ACTIONS.SET_LOADING, payload: { loading: false } });
+    };
+
+    loadStructure();
+  }, [userID]);
 
   // Fetch folder data when folderPath changes
   useEffect(() => {
@@ -194,7 +230,7 @@ const useFolder = (folderPath = "") => {
       });
       dispatch({
         type: ACTIONS.SET_CHILD_FOLDERS,
-        payload: { childFolders: mockData }, // Set mock data for root folder
+        payload: { childFolders: fullStructure }, // Set mock data for root folder
       });
     } else {
       // Fetch selected folder by path string
@@ -213,7 +249,7 @@ const useFolder = (folderPath = "") => {
         return currentFolder || null;
       };
 
-      const selectedFolder = getFolderByPath(mockData, folderPath);
+      const selectedFolder = getFolderByPath(fullStructure, folderPath);
       if (selectedFolder) {
         dispatch({
           type: ACTIONS.UPDATE_FOLDER,
@@ -248,7 +284,7 @@ const useFolder = (folderPath = "") => {
       return currentFolder ? currentFolder.childFolders : [];
     };
 
-    const childFolders = getChildFolders(mockData, folderPath);
+    const childFolders = getChildFolders(fullStructure, folderPath);
     dispatch({
       type: ACTIONS.SET_CHILD_FOLDERS,
       payload: { childFolders },
@@ -273,7 +309,7 @@ const useFolder = (folderPath = "") => {
       return currentFolder ? currentFolder?.childFiles : [];
     };
 
-    const childFiles = getChildFiles(mockData, folderPath);
+    const childFiles = getChildFiles(fullStructure, folderPath);
     dispatch({
       type: ACTIONS.SET_CHILD_FILES,
       payload: { childFiles },

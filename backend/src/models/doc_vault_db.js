@@ -1,7 +1,6 @@
 import { mkdir } from 'fs/promises';
-import { join } from 'path';
-import { FILES_MASTER_PATH } from '../config';
-import { debugEnum } from '../shared';
+import { FILES_MASTER_PATH } from '../config.js';
+import { debugEnum } from '../shared.js';
 import { readdir, rename } from 'fs/promises';
 import { join, basename } from 'path';
 import { unlink } from 'fs';
@@ -73,7 +72,7 @@ export class DocVaultDB {
     }
 
     static async getStructure(instID, userID) {
-        const folderPath = join(he, instID, userID);
+        const folderPath = join(FILES_MASTER_PATH, instID, userID);
         if (await Helper.folderExists(folderPath)) {
             return {"message" : debugEnum.SUCCESS, "structure" :  await Helper.parseDir("", userID, instID)};
         }

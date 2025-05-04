@@ -1,9 +1,13 @@
 import { admin_type, debugEnum, powerType } from '../shared.js';
 import { DocVaultDB } from '.././models/doc_vault_db.js';
+import express from 'express';
 
 // Should have applied middleware to check if the user 
 // is authenticated and has the required powers
 // instead of checking in each route
+
+export const app = express.Router();
+app.use(express.json());
 
 app.post('/upload-file', async (req, res) => {
     const {userID} = req.body;
@@ -17,7 +21,7 @@ app.post('/get-file', async (req, res) => {
 });
 
 app.post('/get-structure', async (req, res) => {
-    if (req.session.authenticated === True) {
+    if (req.session.authenticated === true) {
         const instID = req.session.instID;
         const {userID} = req.body;
         const result = await DocVaultDB.getStructure(instID, userID);
@@ -95,5 +99,5 @@ app.post('/delete-folder', async (req, res) => {
 
 });
 
-module.exports = { app };
+
 
