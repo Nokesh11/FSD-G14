@@ -1,6 +1,8 @@
 import { admin_type, debugEnum, powerType } from '../shared.js';
 import { DocVaultDB } from '../models/doc_vault_db.js';
 import express from 'express';
+import multer from 'multer';
+
 
 // Should have applied middleware to check if the user 
 // is authenticated and has the required powers
@@ -9,15 +11,62 @@ import express from 'express';
 export const app = express.Router();
 app.use(express.json());
 
-app.post('/upload-file', async (req, res) => {
-    const {userID} = req.body;
-    const instID = req.session.instID;
-    
-    // Idk :melt
-});
+const storage = multer.diskStorage({
+    destination: async function (req, file, cb) {
+      try {
+        const { userID, targetPath } = req.body;
+        const instID = req.session?.instID;
+        const fullDir = path.join(FILES_MASTER_PATH, instID, userID, targetPath || '');
+  
+        if (!(await Helper.folderExists(fullDir))) {
+          return cb(new Error("Target path does not exist"), null);
+        }
+  
+        const fullFilePath = path.join(fullDir, file.originalname);
+  
+        if (await Helper.fileExists(fullFilePath)) {
+          return cb(new Error("File already exists"), null);
+        }
+  
+        cb(null, fullDir);
+      } catch (err) {
+        cb(err, null);
+      }
+    },
+    filename: function (req, file, cb) {
+      cb(null, file.originalname);
+    }
+  });
+  
+  const upload = multer({ storage });
+  
+  app.post('/upload-file', upload.single('file'), async (req, res) => {
+    const { userID, targetPath } = req.body;
+    const instID = req.session?.instID;
+  
+    if (!req.file) {
+      return res.status(400).json({ message: "File upload failed or rejected" });
+    }
+  
+    // Confirm logic in DB or log file info
+    const result = await DocVaultDB.uploadFile(instID, targetPath, req.file.originalname, userID);
+  
+    if (result.message !== debugEnum.SUCCESS) {
+      return res.status(409).json({ message: result.message });
+    } else {
+      return res.status(200).json({ message: 'File uploaded successfully.', filePath: result.filePath });
+    }
+  });
 
 app.post('/get-file', async (req, res) => {
-    // Idk :melt
+    instID = req.session.instID;
+    const {userID, filePath} = req.body;
+    const result = await DocVaultDB.getFile(instID, userID, filePath);
+    if (result.message !== debugEnum.SUCCESS) {
+        return res.status(401).json({ message: result.message });
+    } else {
+        res.sendFile(result.filePath).status(200).json({ message: 'Success' });
+    }
 });
 
 app.post('/get-structure', async (req, res) => {

@@ -83,11 +83,26 @@ export class DocVaultDB {
     }
 
     static async uploadFile(instID, path, file, userID) {
-        // will work on this later
+        if (await Helper.folderExists(path)) { 
+            filePath = join(FILES_MASTER_PATH, instID, userID, path, file);
+            if (await Helper.fileExists(filePath)) {
+                return {"message" : "File already exists"};
+            } else {
+                return {"message" : debugEnum.SUCCESS, "filePath" : filePath};
+            }
+        } else {
+            return {"message" : "path does not exist"};
+        }
     }
 
-    static async getFile(instID, path, userID) {
-        // will work on this later
+    static async getFile(instID, userID, path) {
+        if (await Helper.folderExists(path)) {
+            path = join(FILES_MASTER_PATH, instID, userID, path);
+            return {"message" : debugEnum.SUCCESS, "filePath" : path};
+        }
+        else {
+            return {"message" : debugEnum.FILE_NOT_FOUND};
+        }
     }
 
     static async rename(instID, path, newName, userID) {
