@@ -71,8 +71,19 @@ if (!fs.existsSync(logDirectory)) {
 }
 
 /*              Middleware                */
+const allowedOrigins = [
+  "https://fsd-g14.vercel.app",
+  "https://61.1.175.163",
+  "http://61.1.175.163",
+];
 app.use(cors({
-  origin: "https://fsd-g14.vercel.app",
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("Not allowed by CORS"));
+    }
+  },
   credentials: true,
 }));
 app.use(express.json());
