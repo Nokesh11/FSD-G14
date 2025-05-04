@@ -124,3 +124,5 @@ app.get('/', (req, res) => {
 app.listen(PORT || 3000, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
 });
+
+// Test comment to start github actions to build and upload backend to docker hub 
